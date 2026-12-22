@@ -38,6 +38,11 @@ with sync_playwright() as pw:
             nm = ("practice" if "practice" in p else os.path.basename(p)[:-5])
             over = pg.evaluate("document.documentElement.scrollWidth-innerWidth")
             if over > 0: er.append(f"가로 넘침 {over}: " + str(pg.evaluate("[...document.querySelectorAll('body *')].filter(x=>x.getBoundingClientRect().right>innerWidth+1&&!x.closest('.links,.tblwrap,[style*=overflow]')).slice(0,4).map(x=>x.tagName+'.'+x.className)")))
+            for i in range(pg.locator(".anim").count()):
+                A = pg.locator(".anim").nth(i); k = A.evaluate("a=>a._n"); caps = set()
+                for j in range(k - 1): caps.add(A.locator(".acap").inner_text()); A.locator(".anext").click()
+                caps.add(A.locator(".acap").inner_text())
+                if len(caps) != k or not A.locator(".anext").is_disabled(): er.append("애니메이션 장면")
             n = pg.locator(".show[data-who]").count()
             if n and w == 1280:
                 for i in range(n):

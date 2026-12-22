@@ -154,3 +154,22 @@ article.card.level{padding-top:8px}
 #nomath[aria-pressed=true]{background:var(--gfp);border-color:var(--gfp);color:#fff}
 body.nomath .mathbox{display:none}body.nomath .two{grid-template-columns:1fr}
 #first .fold{margin:14px 0}
+/* 움직이는 그림 */
+.anim{border:1px solid var(--rule);border-radius:14px;margin:18px 0;overflow:hidden;background:#fff}
+.anim>.wt{padding:12px 18px;background:#eef8f9;border-bottom:1px solid var(--rule);font-weight:700}.anim>.wt small{font-weight:400;color:var(--muted);font-size:14px}
+.anim svg{display:block;width:100%;max-width:760px;height:auto;margin:10px auto 0;overflow:hidden}
+.anim svg text{font-family:inherit}
+.anim.rdy svg g{transition:transform .9s cubic-bezier(.4,.1,.2,1),opacity .6s}
+.acap{margin:4px 18px 10px;min-height:3.4em;font-weight:500;text-align:center;font-variant-numeric:tabular-nums}
+.abtn{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:0 14px 16px}
+.abtn .bt:disabled{opacity:.4;cursor:default}
+.adots{display:flex;gap:2px}.adots button{appearance:none;border:0;background:none;width:24px;height:24px;padding:6px;cursor:pointer}
+.adots button::before{content:"";display:block;width:12px;height:12px;border-radius:50%;background:#cfd8e2}.adots button[aria-current]::before{background:var(--accent)}
+.bar .tr i{transition:width .45s ease}
+@keyframes pop{from{transform:scale(.2);opacity:.2}60%{transform:scale(1.18)}to{transform:scale(1);opacity:1}}
+.pop{animation:pop .35s both}
+@media (prefers-reduced-motion:reduce){.anim.rdy svg g,.bar .tr i{transition:none}.pop{animation:none}}
+/* 강의자용 안내 */
+.tch{padding:32px 0 40px}.tch#plan{padding-top:0}.tch h3{font-size:18px;margin:22px 0 6px}.tch ul{margin:6px 0;padding-left:1.2em}.tch li{margin:5px 0}
+.tch table{width:100%;border-collapse:collapse}.tch th,.tch td{border:1px solid var(--rule);padding:8px 12px;text-align:left;vertical-align:top}.tch th{background:var(--panel)}
+@media print{nav.top,.btns,footer{display:none}.tch{break-before:page;padding:0}.tch#plan{break-before:auto}.tch tr{break-inside:avoid}body{font-size:12pt}}

@@ -19,6 +19,8 @@
 | [8장](https://adminmrobo.github.io/basic_statistics_lab/ch08.html) | 기댓값 | 그래서 평균 얼마야? | 확률 × 돈을 모두 더하기 · 평균은 다음 한 번이 아니다 · 결정할 때는 평균과 위험을 함께 |
 | [끝](https://adminmrobo.github.io/basic_statistics_lab/practice/) | 실전 연습장 | 주판봇을 이겨라 | 경품 가게 · 부품 공장 · 지폐 검사소 · 야외 장터 |
 
+장마다 개념 애니메이션이 한 편씩(모두 8편) 있고, 수업에 쓰실 분을 위한 [강의자용 안내](https://adminmrobo.github.io/basic_statistics_lab/teacher.html)에 시간 배분, 토론 질문, 예상 오답, 정답이 있어요.
+
 ## 등장인물
 
 | 인물 | 역할 |

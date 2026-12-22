@@ -55,6 +55,11 @@
         "path": "practice/index.html",
         "kg": true,
         "export": true
+      },
+      {
+        "path": "teacher.html",
+        "kg": false,
+        "export": false
       }
     ],
     "files": []
@@ -64,7 +69,7 @@
       "ko"
     ],
     "pages": {
-      "ko": 10
+      "ko": 11
     },
     "readme_langs": [
       "ko"

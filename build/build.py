@@ -4,7 +4,7 @@ import html, importlib.util, json, os, re, glob
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); B = os.path.join(ROOT, "build")
 SITE = "https://adminmrobo.github.io/basic_statistics_lab/"; SERIES = "주판봇의 확률 장부"; DATE = "2026-12-23"
 rd = lambda p: open(os.path.join(B, p), encoding="utf-8").read()
-CSS = rd("base.css") + rd("extra.css"); JS = rd("page.js"); PXFIX = rd("pxfix.html").strip()
+CSS = rd("base.css") + rd("extra.css"); JS = rd("page.js") + rd("anim.js"); PXFIX = rd("pxfix.html").strip()
 e = lambda s: html.escape(str(s), quote=True)
 NAMES = dict(robo="주판봇", fly="초파리 연구원", sia="인턴 시아", moa="인턴 모아", asst="조수 하루", doc="박사", art="작화선생", x1="X1", x2="X2", x3="X3")
 SHORT = dict(sia="시아", moa="모아", asst="하루")
@@ -24,6 +24,8 @@ def talk(pre, s):
 def widget(w):
     n, t, sub, o = w
     return f'<div class="wg" data-w="{n}" data-o="{e(json.dumps(o, ensure_ascii=False))}"><div class="wt">🧮 {t} <small>{sub}</small></div><div class="wb"><p>이 자리는 직접 움직여 보는 조작판이에요. 스크립트를 켜면 나타나요.</p></div></div>'
+def anim(a):
+    return f'<figure class="anim" data-a="{a[0]}"><figcaption class="wt">🎬 {a[1]} <small>움직이는 그림 · 한 장면씩 넘겨 볼 수 있어요</small></figcaption><svg viewBox="0 0 640 300" role="img" aria-label="{a[1]}. 장면마다 아래에 설명이 나와요."></svg><p class="acap" aria-live="polite"></p><div class="abtn"><button type="button" class="bt aplay">▶ 재생</button><button type="button" class="bt aprev">← 앞 장면</button><button type="button" class="bt anext">다음 장면 →</button><span class="adots"></span></div></figure>'
 def head(pre, title, desc, page, og):
     return f'''<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -84,7 +86,7 @@ def step(pre, c, s, i):
     parts = "".join(f"<tr><td><b>{a}</b></td>" + f"<td>{d}</td></tr>" if not rd_ else f"<tr><td><b>{a}</b></td>" + (f"<td>{b}</td><td>{d}</td></tr>" if b else f"<td colspan=2>{d}</td></tr>") for a, b, d in m["parts"])
     return f'''<article class="card level" id="{s["id"]}"><div class="ch"><h3>{s["h"]}</h3><span class="cmd">{s["tag"]}</span><span class="cnum">단계 {i}/{T}</span></div><div class="cbody">
 <div class="rhythm"><div class="box sit"><h4>① 이런 상황</h4><p>{s["sit"]}</p></div><div class="box pri"><h4>② 말로 푼 원리</h4><p>{s["pri"]}</p></div></div>
-{talk(pre, s["talk"])}{widget(s["w"])}
+{talk(pre, s["talk"])}{anim(s["anim"]) if s.get("anim") else ""}{widget(s["w"])}
 <div class="two"><div class="why"><h4>왜 이 방법을 쓰나</h4><ol>{"".join(f"<li>{x}</li>" for x in y[:3])}</ol><p class="easy">쉽게 말하면, {y[3]}</p></div>
 <div class="mathbox"><h4>수식을 어려워하는 하루가 대신 물어봅니다</h4>{talk(pre, "asst " + m.get("m", "wow") + " " + m["q"])}<p><b>학교 수학으로 보면:</b> {m["school"]}</p><div class="tblwrap"><table><tr><th>{"기호" if rd_ else "이름"}</th>{"<th>읽기</th>" if rd_ else ""}<th>뜻</th></tr>{parts}</table></div><p><b>숫자로 한 번 해 보기</b></p><div class="calc">{"<br>".join(m["calc"])}</div>{talk(pre, "asst spark " + m["done"])}</div></div>
 <div class="meanline"><b>이 숫자의 뜻:</b> {s["mean"]}</div><div class="limit"><b>여기까지로는 부족한 점:</b> {s["lim"]}</div>
@@ -128,8 +130,30 @@ def index():
 <section id="rule"><div class="wrap"><h2>특강 규칙</h2><div class="first3"><div class="box"><h3>1. 주판봇이 묻는다</h3><p>단계마다 퀴즈가 하나씩 있어요. 시아, 모아, 하루가 돌아가며 불려 나갑니다.</p></div><div class="box"><h3>2. 여러분이 고른다</h3><p>맞히면 그 수강생은 무사해요. 틀리면 벌칙은 수강생이 대신 받아요.</p></div><div class="box"><h3>3. 돌림판이 정한다</h3><p>X1, X2, X3 중 누가 걸릴지는 1/3씩이에요. 벌칙은 던져 보기, 그려 보기, 말해 보기 — 모두 한 번 더 배우는 활동입니다.</p></div></div></div></section>
 <section id="cast"><div class="wrap"><h2>등장인물</h2><div class="cast">{cast}</div></div></section>
 <section id="map"><div class="wrap"><h2>목차</h2><p>앞 장에서 모자랐던 점을 다음 장이 채워요. 처음이라면 1장부터 차례로 보시는 걸 권해요.</p><div class="pgrid">{cards}</div></div></section>
+<section id="teach"><div class="wrap"><h2>수업에 쓰시는 분께</h2><p>장마다 시간 배분, 여는 질문, 토론 질문, 예상 오답과 되물을 말, 퀴즈 정답을 한곳에 모았어요. 정답이 들어 있으니 배우는 분은 나중에 보세요.</p><div class="btns"><a class="bt" href="teacher.html">강의자용 안내 열기</a></div></div></section>
 <section id="next"><div class="wrap"><h2>더 알아보고 싶다면</h2><div class="links2"><a href="https://adminmrobo.github.io/likelihood_vs_probability/"><small>7장 다음에 보기 좋아요</small>확률 vs 가능도 — 초파리의 케이크 상자</a><a href="https://adminmrobo.github.io/probability_distribution_dictionary/"><small>8장 다음에 보기 좋아요</small>확률분포 딕셔너리와 분포표 연구실</a><a href="https://adminmrobo.github.io/math_basic_for_ai_dictionary/06_probability.html"><small>짧게 훑어보기</small>수리 도감 6장 · 확률</a><a href="https://adminmrobo.github.io/what_is_p_value_lab/"><small>통계로 넘어가기</small>매번 헷갈리는 p-value</a></div></div></section>
 ''' + kg("index.html", t, "00", [("lab:concept/probability", "Concept", "확률", "Probability", "#first", "어떤 일이 일어날 가능성을 0과 1 사이의 숫자로 나타낸 것."), ("lab:term/conditional-probability", "Term", "조건부확률", "Conditional probability", "#map", "어떤 일이 일어났다는 조건 아래에서 다른 일이 일어날 확률."), ("lab:term/bayes-theorem", "Term", "베이즈 정리", "Bayes' theorem", "#map", "결과를 본 뒤 원인의 확률을 거꾸로 계산하는 방법."), ("lab:term/expected-value", "Term", "기댓값", "Expected value", "#map", "값마다 확률을 곱해 모두 더한 것.")], [("lab:term/conditional-probability", "lab:requires", "lab:concept/probability"), ("lab:term/bayes-theorem", "lab:requires", "lab:term/conditional-probability"), ("lab:term/expected-value", "lab:requires", "lab:concept/probability")], None) + tail("")
+def teacher():
+    T = load(f"{B}/ch/teacher.py"); t = f"강의자용 안내 | {SERIES}"
+    li = lambda a: "<ul>" + "".join(f"<li>{x}</li>" for x in a) + "</ul>"
+    def ch(c):
+        d = T.CH[c["n"]]
+        qs = "".join(f'<tr><td>{i}단계 · {SHORT[s["quiz"]["who"]]}</td><td>{s["quiz"]["q"]}</td><td><b>{s["quiz"]["o"][0]}</b></td></tr>' for i, s in enumerate(c["steps"], 1))
+        w = "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in d["wrong"])
+        tm = "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in d["time"])
+        return f'''<section class="tch" id="t{c["n"]}"><h2>{c["n"]}장 · {c["t"]}</h2><p class="q3">오늘의 도착점: {d["goal"]}</p><p><b>여는 질문</b> {d["open"]}</p>
+<div class="two"><div><h3>시간 배분 (50분)</h3><div class="tblwrap"><table class="mini"><tr><th>분</th><th>하는 일</th></tr>{tm}</table></div></div><div><h3>토론 질문</h3>{li(d["talk"])}<h3>준비물</h3><p>{d["prep"]}</p></div></div>
+<h3>예상 오답과 되물을 말</h3><div class="tblwrap"><table class="mini"><tr><th>이렇게 답하면</th><th>이렇게 되물어 보세요</th></tr>{w}</table></div>
+<h3>퀴즈 정답</h3><div class="tblwrap"><table class="mini"><tr><th>자리</th><th>문제</th><th>정답</th></tr>{qs}</table></div>
+<p class="limit"><b>짧게 할 때(25분):</b> {d["short"]}</p><p><a href="ch{c["n"]:02d}.html">{c["n"]}장 열기 →</a></p></section>'''
+    plan = lambda h, r: f'<h3>{h}</h3><div class="tblwrap"><table class="mini"><tr><th>차시</th><th>다루는 장</th><th>집중할 활동</th></tr>' + "".join(f"<tr><td>{a}</td><td>{b}</td><td>{x}</td></tr>" for a, b, x in r) + "</table></div>"
+    rub = "".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{x}</td><td>{y}</td></tr>" for a, b, x, y in T.RUBRIC)
+    return head("", t, T.DESC, "teacher.html", "index") + nav("", 98) + f'''<header class="hero"><div class="wrap"><div class="eyebrow">AHNBOAT LAB · 기초통계 1권</div><h1>강의자용 안내<small>주판봇의 확률 장부로 수업하기</small></h1><p class="lead">{T.LEAD}</p>{talk("", T.HERO)}<div class="btns"><button type="button" class="bt primary" onclick="print()">🖨 인쇄하기</button><a class="bt" href="index.html">목차</a></div></div></header>
+<main><div class="wrap"><section class="tch" id="plan"><h2>차시 짜기</h2>{plan("기본: 50분 × 9차시", T.PLAN9)}{plan("특강: 3시간 × 2회", T.PLAN2)}</section>
+<section class="tch" id="how"><h2>수업에서 이렇게 쓰세요</h2>{li(T.HOW)}</section>{"".join(ch(c) for c in CH)}
+<section class="tch" id="tp"><h2>실전 연습장 미션 정답 예시</h2><div class="tblwrap"><table class="mini"><tr><th>장면</th><th>미션 1</th><th>미션 2</th><th>미션 3</th></tr>{"".join("<tr>" + "".join(f"<td>{x}</td>" for x in r) + "</tr>" for r in T.MIS)}</table></div></section>
+<section class="tch" id="rub"><h2>확인 과제와 채점 기준 예시</h2><p>{T.TASK}</p><div class="tblwrap"><table class="mini"><tr><th>기준</th><th>충분 (2점)</th><th>조금 더 (1점)</th><th>다시 해 보기 (0점)</th></tr>{rub}</table></div></section></div></main>
+''' + FOOT + f"<script>\n{JS}</script>\n</body></html>\n"
 def practice():
     P = load(f"{B}/ch/practice.py"); pre = "../"; t = f"실전 연습장 — 주판봇을 이겨라 | {SERIES}"
     tabs = "".join(f'<button type="button" class="bt" data-t="{s["id"]}" aria-pressed="false">{s["tab"]}</button>' for s in P.SCENES)
@@ -148,7 +172,7 @@ CH = [load(f).C for f in sorted(glob.glob(f"{B}/ch/ch*.py"))]
 if __name__ == "__main__":
     w = lambda p, s: open(os.path.join(ROOT, p), "w", encoding="utf-8").write(s)
     for c in CH: w(f'ch{c["n"]:02d}.html', chapter(c))
-    w("index.html", index()); w("practice/index.html", practice())
+    w("teacher.html", teacher()); w("index.html", index()); w("practice/index.html", practice())
     # 스크립트가 바꿔 끼우는 표정도 함께 남긴다
     for k in ["robo_e12", "robo_e20", "robo_e24", "robo_e10", "fly_e16", "fly_e13", "x1_e01", "x2_e01", "x3_e01"] + [f"{a}_{b}" for a in SHORT for b in ("e10", "e24", "e13")]: used.add(k + ".webp")
     json.dump(sorted(used), open(f"{B}/used_chars.json", "w"))
