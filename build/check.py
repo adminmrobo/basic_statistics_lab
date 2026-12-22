@@ -38,6 +38,9 @@ with sync_playwright() as pw:
             nm = ("practice" if "practice" in p else os.path.basename(p)[:-5])
             over = pg.evaluate("document.documentElement.scrollWidth-innerWidth")
             if over > 0: er.append(f"가로 넘침 {over}: " + str(pg.evaluate("[...document.querySelectorAll('body *')].filter(x=>x.getBoundingClientRect().right>innerWidth+1&&!x.closest('.links,.tblwrap,[style*=overflow]')).slice(0,4).map(x=>x.tagName+'.'+x.className)")))
+            pg.evaluate("document.querySelectorAll('img').forEach(i=>i.loading='eager')"); pg.wait_for_timeout(250)
+            cut = pg.evaluate("[...document.querySelectorAll('figure.pic,.cover,.pcard')].filter(f=>{const i=f.querySelector('img');if(!i.offsetWidth)return false;const r=i.naturalHeight/i.naturalWidth*i.offsetWidth,h=i.offsetHeight;return Math.abs(r-h)>2||(f.className.includes('pic')&&Math.abs(f.clientHeight-h)>3)}).map(f=>f.querySelector('img').src.split('/').pop())")
+            if cut: er.append("그림 잘림 " + str(cut))
             for i in range(pg.locator(".anim").count()):
                 A = pg.locator(".anim").nth(i); k = A.evaluate("a=>a._n"); caps = set()
                 for j in range(k - 1): caps.add(A.locator(".acap").inner_text()); A.locator(".anext").click()

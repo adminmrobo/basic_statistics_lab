@@ -1,4 +1,4 @@
-"""임시 표지와 작화선생 표정을 만든다. 캐릭터 그림은 저자의 캐릭터 저장소 두 곳에서 읽는다.
+"""표정 그림을 만든다. --old-covers 를 붙일 때만 예전 임시 표지를 만든다(지금 표지를 덮어쓰니 주의). 캐릭터 그림은 저자의 캐릭터 저장소 두 곳에서 읽는다.
 사용: python3 build/make_art.py <ahnboat_lab_explainer 경로> <fruitfly-lab-expressions 경로>
 """
 import sys, os, glob, random
@@ -115,6 +115,7 @@ def put(cv, im, h, cx, bottom, flip=False):
 #        robo fly asst sia moa doc art  돌림판을 든 선배
 SCENES = {0: (12, 1, 19, 1, 19, 1, 1), 1: (16, 8, 9, 15, 4, 9, 7), 2: (7, 7, 7, 4, 9, 13, 9), 3: (9, 15, 15, 9, 20, 11, 1), 4: (10, 11, 4, 7, 19, 9, 10),
           5: (12, 1, 9, 24, 12, 4, 19), 6: (7, 10, 12, 9, 1, 13, 16), 7: (24, 16, 19, 10, 15, 1, 19), 8: (19, 13, 1, 16, 19, 10, 16), 9: (3, 12, 12, 12, 12, 12, 12)}
+if '--old-covers' not in sys.argv: sys.exit('표정 그림만 만들었습니다')
 for k, (ro, fl, ha, si, mo, dc, at) in SCENES.items():
     p = Pix(); room(p); props(p, k); cv = p.im.resize((1600, 900), Image.NEAREST).convert("RGBA")
     d = ImageDraw.Draw(cv)

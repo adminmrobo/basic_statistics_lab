@@ -100,7 +100,7 @@
         "teacher"
       ],
       "robot": "jupanbot-v2",
-      "status": "temporary",
+      "status": "final",
       "prompt_en": "see IMG_PROMPTS.md"
     },
     {
@@ -124,7 +124,7 @@
         "teacher"
       ],
       "robot": "jupanbot-v2",
-      "status": "temporary",
+      "status": "final",
       "prompt_en": "see IMG_PROMPTS.md"
     },
     {
@@ -148,7 +148,7 @@
         "teacher"
       ],
       "robot": "jupanbot-v2",
-      "status": "temporary",
+      "status": "final",
       "prompt_en": "see IMG_PROMPTS.md"
     },
     {
@@ -172,7 +172,7 @@
         "teacher"
       ],
       "robot": "jupanbot-v2",
-      "status": "temporary",
+      "status": "final",
       "prompt_en": "see IMG_PROMPTS.md"
     },
     {
@@ -196,7 +196,7 @@
         "teacher"
       ],
       "robot": "jupanbot-v2",
-      "status": "temporary",
+      "status": "final",
       "prompt_en": "see IMG_PROMPTS.md"
     },
     {
@@ -220,7 +220,7 @@
         "teacher"
       ],
       "robot": "jupanbot-v2",
-      "status": "temporary",
+      "status": "final",
       "prompt_en": "see IMG_PROMPTS.md"
     },
     {
@@ -244,7 +244,7 @@
         "teacher"
       ],
       "robot": "jupanbot-v2",
-      "status": "temporary",
+      "status": "final",
       "prompt_en": "see IMG_PROMPTS.md"
     },
     {
@@ -268,7 +268,7 @@
         "teacher"
       ],
       "robot": "jupanbot-v2",
-      "status": "temporary",
+      "status": "final",
       "prompt_en": "see IMG_PROMPTS.md"
     },
     {
@@ -292,7 +292,7 @@
         "teacher"
       ],
       "robot": "jupanbot-v2",
-      "status": "temporary",
+      "status": "final",
       "prompt_en": "see IMG_PROMPTS.md"
     },
     {
@@ -316,7 +316,31 @@
         "teacher"
       ],
       "robot": "jupanbot-v2",
-      "status": "temporary",
+      "status": "final",
+      "prompt_en": "see IMG_PROMPTS.md"
+    },
+    {
+      "id": "cover_teacher",
+      "role": "cover",
+      "path": "assets/img/cover_teacher.webp",
+      "size": [
+        1600,
+        900
+      ],
+      "characters": [
+        "doc",
+        "asst",
+        "fly",
+        "jupanbot",
+        "sia",
+        "moa",
+        "x1",
+        "x2",
+        "x3",
+        "teacher"
+      ],
+      "robot": "jupanbot-v2",
+      "status": "final",
       "prompt_en": "see IMG_PROMPTS.md"
     }
   ]

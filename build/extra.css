@@ -174,4 +174,4 @@ body.nomath .mathbox{display:none}body.nomath .two{grid-template-columns:1fr}
 .tch table{width:100%;border-collapse:collapse}.tch th,.tch td{border:1px solid var(--rule);padding:8px 12px;text-align:left;vertical-align:top}.tch th{background:var(--panel)}
 @media print{nav.top,.btns,footer{display:none}.tch{break-before:page;padding:0}.tch#plan{break-before:auto}.tch tr{break-inside:avoid}body{font-size:12pt}}
 /* 본문 장면 그림 */
-figure.scene{margin:18px 0;border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:#fff}figure.scene img{display:block;width:100%;height:auto}figure.scene.small{max-width:560px}
+figure.pic{margin:18px 0;border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:#fff}figure.pic img{display:block;width:100%;height:auto}figure.pic.small{max-width:560px}

@@ -36,10 +36,10 @@
 ```
 python3 build/build.py                 # build/ch/*.py 의 문구로 모든 페이지를 다시 만든다
 python3 build/check.py                 # 숫자 검산, 금지 표현, 화면, 미션 판정 검사 (playwright 필요)
-python3 build/make_art.py <ahnboat_lab_explainer> <fruitfly-lab-expressions>   # 임시 표지와 표정 그림
+python3 build/make_art.py <ahnboat_lab_explainer> <fruitfly-lab-expressions>   # 표정 그림 (표지는 만들지 않음)
 ```
 
-지금 표지는 캐릭터 그림을 조립한 임시 그림이에요. 새로 그릴 때 쓰는 요청문은 [IMG_PROMPTS.md](IMG_PROMPTS.md)에 있고(치비풍 픽셀, 식구 10명 전원 등장), 받은 그림을 1600×900 WebP로 줄여 같은 이름으로 `assets/img/`에 넣으면 바뀝니다.
+표지와 본문 그림은 치비풍 픽셀아트예요. 만든 요청문은 [IMG_PROMPTS.md](IMG_PROMPTS.md), 식구 열 명의 기준 모습은 `assets/refs/`에 있어요. 그림을 다시 받으면 `python3 build/import_art.py <out 폴더>`로 넣습니다.
 
 ## 참고와 저작권
 

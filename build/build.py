@@ -1,6 +1,7 @@
 """주판봇의 확률 장부 — 페이지 조립기.  사용: python3 build/build.py
 문구는 build/ch/*.py 에만 적고, 이 파일은 모양만 맡는다."""
 import html, importlib.util, json, os, re, glob
+from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); B = os.path.join(ROOT, "build")
 SITE = "https://adminmrobo.github.io/basic_statistics_lab/"; SERIES = "주판봇의 확률 장부"; DATE = "2026-12-23"
 rd = lambda p: open(os.path.join(B, p), encoding="utf-8").read()
@@ -25,10 +26,10 @@ def widget(w):
     n, t, sub, o = w
     return f'<div class="wg" data-w="{n}" data-o="{e(json.dumps(o, ensure_ascii=False))}"><div class="wt">🧮 {t} <small>{sub}</small></div><div class="wb"><p>이 자리는 직접 움직여 보는 조작판이에요. 스크립트를 켜면 나타나요.</p></div></div>'
 ALT = json.loads(rd("image_alts.json"))
-def pic(pre, key, cls="scene"):
+def pic(pre, key, cls="pic"):
     """assets/img 에 그림이 있을 때만 넣는다. 없으면 자리도 만들지 않는다."""
     if not os.path.exists(f"{ROOT}/assets/img/{key}.webp"): return ""
-    return f'<figure class="{cls}"><img src="{pre}assets/img/{key}.webp" alt="{e(ALT[key])}" width="1200" height="675" loading="lazy"></figure>'
+    return f'<figure class="{cls}"><img src="{pre}assets/img/{key}.webp" alt="{e(ALT[key])}" width="{(z := Image.open(f"{ROOT}/assets/img/{key}.webp").size)[0]}" height="{z[1]}" loading="lazy"></figure>'
 def anim(a):
     return f'<figure class="anim" data-a="{a[0]}"><figcaption class="wt">🎬 {a[1]} <small>움직이는 그림 · 한 장면씩 넘겨 볼 수 있어요</small></figcaption><svg viewBox="0 0 640 300" role="img" aria-label="{a[1]}. 장면마다 아래에 설명이 나와요."></svg><p class="acap" aria-live="polite"></p><div class="abtn"><button type="button" class="bt aplay">▶ 재생</button><button type="button" class="bt aprev">← 앞 장면</button><button type="button" class="bt anext">다음 장면 →</button><span class="adots"></span></div></figure>'
 def head(pre, title, desc, page, og):
@@ -103,13 +104,13 @@ def chapter(c):
     prev = f'<a href="ch{n-1:02d}.html"><small>앞 장</small>← {n-1}장 · {CH[n-2]["t"]}</a>' if n > 1 else '<a href="index.html"><small>처음으로</small>← 목차</a>'
     nxt = f'<a href="ch{n+1:02d}.html"><small>다음 장</small>{n+1}장 · {CH[n]["t"]} →</a>' if n < len(CH) else '<a href="practice/index.html"><small>마지막 장</small>실전 연습장 · 주판봇을 이겨라 →</a>'
     st = [step(pre, c, s, i) for i, s in enumerate(c["steps"], 1)]
-    booth = lambda s: f'<div class="booth"><h4>🎙 중계석 — 멀리서 지켜보는 두 사람</h4>{pic(pre, "booth", "scene small") if n in (1, 5) else ""}{talk(pre, s)}</div>'
+    booth = lambda s: f'<div class="booth"><h4>🎙 중계석 — 멀리서 지켜보는 두 사람</h4>{pic(pre, "booth", "pic small") if n in (1, 5) else ""}{talk(pre, s)}</div>'
     body = st[0] + booth(c["booth"]) + "".join(st[1:])
     pen = {k: dict(zip(("t", "d", "b", "p", "w", "e") if k == "x1" else ("t", "d", "h", "e") if k == "x2" else ("t", "d", "s", "o", "a", "e"), v)) for k, v in c["pen"].items()}
     for k in pen:
         if os.path.exists(f"{ROOT}/assets/img/pen_{k}.webp"): pen[k]["img"] = ALT[f"pen_{k}"]
     rob = f'<section class="show robo-pen" style="padding:0;border-color:var(--eye)"><div class="sh"><img src="{spr(pre, "robo", "cry")}" alt="주판봇" loading="lazy"><div><b>반전 — 벌칙을 만든 주판봇이 벌칙을 받는다</b><span>수강생 셋이 한목소리로 외쳤어요. “주판봇, 돌림판!”</span></div></div><div class="sb">{pic(pre, "robo_penalty")}{talk(pre, c["robopen"])}{penbox(False, "<b>주판봇 차례예요.</b> 여러분이 돌려 주세요.")}</div></section>' if c.get("robopen") else ""
-    return (head(pre, f"{title} | {SERIES}", c["desc"], page, f"ch{n:02d}") + nav(pre, n) + f'''<header class="hero"><div class="wrap">{cover(pre, f"ch{n:02d}", c["alt"])}<div class="hero-grid"><div><div class="eyebrow">AHNBOAT LAB · 기초통계 1권 · 확률</div><h1>{n}장 · {c["t"]}<small>주판봇의 질문: “{c["ask"]}”</small></h1><p class="lead">{c["lead"]}</p><div class="btns"><a class="bt primary" href="#{c["steps"][0]["id"]}">▶ 단계 1부터</a><a class="bt" href="#duel">⚔ 대결만 보기</a><a class="bt" href="index.html">목차</a></div></div><div class="log" aria-label="특강실 대화"><div class="lab">[LOG] 확률 특강실 · {n}일째</div>{talk(pre, c["hero"])}</div></div></div></header>
+    return (head(pre, f"{title} | {SERIES}", c["desc"], page, f"ch{n:02d}") + nav(pre, n) + f'''<header class="hero"><div class="wrap">{cover(pre, f"ch{n:02d}", ALT[f"cover_ch{n:02d}"])}<div class="hero-grid"><div><div class="eyebrow">AHNBOAT LAB · 기초통계 1권 · 확률</div><h1>{n}장 · {c["t"]}<small>주판봇의 질문: “{c["ask"]}”</small></h1><p class="lead">{c["lead"]}</p><div class="btns"><a class="bt primary" href="#{c["steps"][0]["id"]}">▶ 단계 1부터</a><a class="bt" href="#duel">⚔ 대결만 보기</a><a class="bt" href="index.html">목차</a></div></div><div class="log" aria-label="특강실 대화"><div class="lab">[LOG] 확률 특강실 · {n}일째</div>{talk(pre, c["hero"])}</div></div></div></header>
 <section id="first"><div class="wrap"><h2>처음 오신 분께 — 이 장을 3줄로</h2><div class="first3"><div class="box"><h3>무엇을</h3><p>{f3[0]}</p></div><div class="box"><h3>왜 중요한가</h3><p>{f3[1]}</p></div><div class="box"><h3>업무에서는</h3><p>{f3[2]}</p></div></div>
 <p>수식을 몰라도 괜찮아요. 늘 작은 숫자로 먼저 세어 보고, 이름과 기호는 나중에 붙입니다. 막히면 그 자리에서 멈췄다가 조작판을 만져 보세요.</p>
 <div class="readway"><p><b>걸리는 시간</b> 글만 읽으면 12분쯤, 조작판과 퀴즈까지 하면 25~30분쯤(어림값)이에요. 단계 하나씩 나눠 읽어도 좋아요.</p><button type="button" class="bt" id="nomath" aria-pressed="false">수식 상자 접고 읽기</button></div>
@@ -133,7 +134,7 @@ def index():
     cast = cast_html("")
     cards = "".join(f'<a class="pcard" href="ch{c["n"]:02d}.html"><img src="assets/img/cover_ch{c["n"]:02d}.webp" alt="" loading="lazy" width="1600" height="900"><div><b>{c["n"]}장 · {c["t"]}</b><span class="qq">“{c["ask"]}”</span><small>{c["card"]}</small></div></a>' for c in CH)
     cards += '<a class="pcard" href="practice/index.html"><img src="assets/img/cover_practice.webp" alt="" loading="lazy" width="1600" height="900"><div><b>끝 · 실전 연습장</b><span class="qq">“주판봇을 이겨라”</span><small>경품 가게, 부품 공장, 지폐 검사소, 야외 장터를 직접 운영하며 미션 12개를 풀어요.</small></div></a>'
-    return head("", t, desc, "index.html", "index") + nav("", 0) + f'''<header class="hero"><div class="wrap">{cover("", "index", "확률 특강실. 주판봇이 칠판 앞에서 주판을 들고, 시아·모아·하루가 책상에 앉아 있다. 왼쪽 벌칙석에 X1·X2·X3, 오른쪽 위 중계석에 박사와 작화선생, 가운데 위로 초파리 연구원이 날고 있다.")}<div class="hero-grid"><div><div class="eyebrow">AHNBOAT LAB · 기초통계 1권</div><h1>주판봇의 확률 장부<small>처음 만나는 확률 — 8장 · 퀴즈 24개 · 벌칙 돌림판</small></h1><p class="lead">“100번 하면 몇 번? 그래서 얼마?” 돈 계산을 좋아하는 주판봇이 확률을 가르칩니다. 분수와 기호보다 <b>횟수</b>로 먼저 세어 봐요. 퀴즈를 틀리면 수강생이 여러분 대신 벌칙을 받습니다.</p><div class="btns"><a class="bt primary" href="ch01.html">▶ 1장부터 시작</a><a class="bt" href="#map">목차 보기</a><a class="bt" href="practice/index.html">실전 연습장</a></div></div><div class="log"><div class="lab">[LOG] 확률 특강실 · 첫날</div>{talk("", INDEX_HERO)}</div></div></div></header>
+    return head("", t, desc, "index.html", "index") + nav("", 0) + f'''<header class="hero"><div class="wrap">{cover("", "index", ALT["cover_index"])}<div class="hero-grid"><div><div class="eyebrow">AHNBOAT LAB · 기초통계 1권</div><h1>주판봇의 확률 장부<small>처음 만나는 확률 — 8장 · 퀴즈 24개 · 벌칙 돌림판</small></h1><p class="lead">“100번 하면 몇 번? 그래서 얼마?” 돈 계산을 좋아하는 주판봇이 확률을 가르칩니다. 분수와 기호보다 <b>횟수</b>로 먼저 세어 봐요. 퀴즈를 틀리면 수강생이 여러분 대신 벌칙을 받습니다.</p><div class="btns"><a class="bt primary" href="ch01.html">▶ 1장부터 시작</a><a class="bt" href="#map">목차 보기</a><a class="bt" href="practice/index.html">실전 연습장</a></div></div><div class="log"><div class="lab">[LOG] 확률 특강실 · 첫날</div>{talk("", INDEX_HERO)}</div></div></div></header>
 <section id="first"><div class="wrap"><h2>처음 오신 분께 — 이 특강을 3줄로</h2><div class="first3"><div class="box"><h3>무엇을</h3><p>어떤 일이 얼마나 자주 일어나는지를 숫자로 세고, 더하고, 곱하고, 거꾸로 묻는 법을 배워요.</p></div><div class="box"><h3>왜 중요한가</h3><p>“당첨률 10%”, “정확도 90%” 같은 말은 매일 나와요. 뜻을 알면 속지 않고 되물을 수 있어요.</p></div><div class="box"><h3>업무에서는</h3><p>경품 예산, 불량률, 검사 결과, 비 예보처럼 확실하지 않은 일을 두고 설명하고 결정할 때 씁니다.</p></div></div></div></section>
 <section id="rule"><div class="wrap"><h2>특강 규칙</h2><div class="first3"><div class="box"><h3>1. 주판봇이 묻는다</h3><p>단계마다 퀴즈가 하나씩 있어요. 시아, 모아, 하루가 돌아가며 불려 나갑니다.</p></div><div class="box"><h3>2. 여러분이 고른다</h3><p>맞히면 그 수강생은 무사해요. 틀리면 벌칙은 수강생이 대신 받아요.</p></div><div class="box"><h3>3. 돌림판이 정한다</h3><p>X1, X2, X3 중 누가 걸릴지는 1/3씩이에요. 벌칙은 던져 보기, 그려 보기, 말해 보기 — 모두 한 번 더 배우는 활동입니다.</p></div></div></div></section>
 <section id="cast"><div class="wrap"><h2>등장인물</h2><div class="cast">{cast}</div></div></section>
@@ -167,7 +168,7 @@ def practice():
     tabs = "".join(f'<button type="button" class="bt" data-t="{s["id"]}" aria-pressed="false">{s["tab"]}</button>' for s in P.SCENES)
     sc = "".join(f'''<div class="scene-p" id="{s["id"]}"><h2>{s["h"]}</h2><div class="box sit" style="background:var(--eye-soft);border-color:#f0c6c3"><p>{s["sit"]}</p></div>{pic(pre, "p_" + s["id"])}{talk(pre, s["talk"])}{widget(s["w"])}<h3 class="h4">미션</h3><ol class="mis">{"".join(f"<li>{m}<small>{h}</small></li>" for m, h, _ in s["mis"])}</ol><div data-need="3" hidden>{talk(pre, s["win"])}</div><p class="limit"><b>배운 곳 다시 보기:</b> {s["back"]}</p></div>''' for s in P.SCENES)
     ms = "window.MISSIONS={" + ",".join(f'{s["id"]}:[' + ",".join(f"function(s){{return {j}}}" for _, _, j in s["mis"]) + "]" for s in P.SCENES) + "};"
-    return head(pre, t, P.DESC, "practice/index.html", "practice") + nav(pre, 99) + f'''<header class="hero"><div class="wrap">{cover(pre, "practice", "실전 연습장. 붉은 화면의 주판봇이 달려들고 수강생 셋이 주먹을 쥐고 맞선다.")}<div class="hero-grid"><div><div class="eyebrow">AHNBOAT LAB · 기초통계 1권 · 마지막 장</div><h1>실전 연습장<small>주판봇을 이겨라</small></h1><p class="lead">{P.LEAD}</p></div><div class="log"><div class="lab">[LOG] 확률 특강실 · 마지막 날</div>{talk(pre, P.HERO)}</div></div></div></header>
+    return head(pre, t, P.DESC, "practice/index.html", "practice") + nav(pre, 99) + f'''<header class="hero"><div class="wrap">{cover(pre, "practice", ALT["cover_practice"])}<div class="hero-grid"><div><div class="eyebrow">AHNBOAT LAB · 기초통계 1권 · 마지막 장</div><h1>실전 연습장<small>주판봇을 이겨라</small></h1><p class="lead">{P.LEAD}</p></div><div class="log"><div class="lab">[LOG] 확률 특강실 · 마지막 날</div>{talk(pre, P.HERO)}</div></div></div></header>
 <main><div class="wrap"><p id="mscore" class="q3" aria-live="polite">통과한 미션 0 / 12</p><div class="ptab" role="group" aria-label="장면 고르기">{tabs}</div>{sc}<div id="final" class="onep" hidden><h3>🎓 수료 — 주판봇의 패배 인정</h3>{pic(pre, "p_final")}{talk(pre, P.FINAL)}</div><section class="onep"><h3>네 장면이 함께 묻는 질문</h3><p>{P.CLOSE}</p>{talk(pre, P.END)}<p class="limit">이 연습장의 숫자는 모두 교육용 예시예요. 실제 경영, 구매, 투자 결정을 권하는 내용이 아닙니다. 기록은 이 화면에서만 보이고 저장되지 않아요.</p></section></div></main>
 ''' + kg("practice/index.html", "실전 연습장 — 주판봇을 이겨라", "99", P.KG, P.KGE, None) + tail(pre, f"<script>{ms}</script>\n")
 INDEX_HERO = """robo joy 삐빅! 확률은 결국 장부야. 100번 하면 몇 번인지 적으면 끝!
