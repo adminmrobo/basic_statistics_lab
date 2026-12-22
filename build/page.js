@@ -116,7 +116,7 @@ function runPenalty(box,who,name){
     b.disabled=false;b.textContent="다시 돌리기";
   },reduce?50:1850);
 }
-$$(".show").forEach(function(q){
+$$(".show[data-who]").forEach(function(q){
   var img=$(".sh img",q),who=q.dataset.who,name=q.dataset.name,res=$(".res",q),pen=$(".pen",q);
   $$(".opts button",q).forEach(function(b){b.addEventListener("click",function(){
     if(q.dataset.done)return;q.dataset.done=1;var ok=b.dataset.ok==="1";
@@ -125,6 +125,7 @@ $$(".show").forEach(function(q){
     pen.hidden=false;$(".pw",pen).innerHTML=ok?"<b>"+name+"은(는) 벌칙을 피했어요!</b> 그래도 벌칙이 궁금하면 재미로 돌려 보세요.":"<b>"+name+", 돌림판 앞으로!</b> 여러분이 틀리면 벌칙은 "+name+"이(가) 대신 받아요.";
     var t=$(".pw",pen);t.innerHTML=t.innerHTML.replace(/시아은\(는\)/g,"시아는").replace(/모아은\(는\)/g,"모아는").replace(/하루은\(는\)/g,"하루는").replace(/이\(가\)/g,"가");
   })});
+  $(".again",q).addEventListener("click",function(){delete q.dataset.done;$$(".opts button",q).forEach(function(x){x.disabled=false;x.classList.remove("ok","no")});res.hidden=true;pen.hidden=true;$(".pbody",pen).innerHTML="";face(img,who+"_e09");$(".opts button",q).focus()});
   $(".spin",q).addEventListener("click",function(){runPenalty(pen,who,name)});
 });
 $$(".robo-pen .spin").forEach(function(b){b.addEventListener("click",function(){runPenalty(b.closest(".pen"),"robo","주판봇")})});
@@ -142,6 +143,8 @@ $$(".scene-p").forEach(function(sc){sc.addEventListener("st",function(e){if(!e.d
   var all=$$(".mis li").length,dn=$$(".mis li.done").length,x=$("#mscore");if(x)x.textContent="통과한 미션 "+dn+" / "+all;
   $$("[data-need]",sc).forEach(function(z){z.hidden=n<+z.dataset.need});
   if(dn===all&&$("#final"))$("#final").hidden=false})});
+/* 수식 상자 접기: 다른 장에서도 이어지게 기억(안 되면 이번 화면에서만) */
+var nm=$("#nomath");if(nm){var setM=function(v){document.body.classList.toggle("nomath",v);nm.setAttribute("aria-pressed",v);nm.textContent=v?"수식 상자 다시 펼치기":"수식 상자 접고 읽기"};var sv=false;try{sv=localStorage.getItem("bsl-nomath")==="1"}catch(e){}setM(sv);nm.onclick=function(){var v=!document.body.classList.contains("nomath");setM(v);try{localStorage.setItem("bsl-nomath",v?"1":"0")}catch(e){}}}
 /* 휴대폰 메뉴: 지금 장이 보이게 */
 var on=$('nav.top .on');if(on)on.parentNode.scrollLeft=on.offsetLeft-on.parentNode.offsetLeft-60;
 /* 읽은 정도 */

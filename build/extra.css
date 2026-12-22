@@ -150,3 +150,7 @@ article.card.level{padding-top:8px}
 @media (max-width:560px){.wrow label{flex-wrap:wrap;flex-basis:100%}.wrow label span{flex:1 0 100%}}
 .pcard img{height:auto}
 .box>p{margin:0}
+.readway{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0}.readway p{margin:0;flex:1 1 380px}
+#nomath[aria-pressed=true]{background:var(--gfp);border-color:var(--gfp);color:#fff}
+body.nomath .mathbox{display:none}body.nomath .two{grid-template-columns:1fr}
+#first .fold{margin:14px 0}

@@ -18,8 +18,9 @@ t("5장 빨강둘", F(4, 10) * F(3, 9), F(2, 15)); t("부품10", .99**10, .904, 
 t("6장", .6 * .02 + .4 * .05, .032, 1e-12); t("반", .7 * .8 + .3 * .6, .74, 1e-12); t("주머니", .5 * .4 + .5 * .8, .6, 1e-12); t("세 공장", .005 + .006 + .012, .023, 1e-12); t("비중 변화", .3 * 2 + .7 * 5, 4.1, 1e-9); t("20개 무결", .968**20, .52, .005); t("90:10", .9 * 2 + .1 * 5, 2.3, 1e-9)
 t("7장", 20 / 32, .625); t("감별기", 90 / 585, .154, .0005); t("두 번", 81 / 105.75, .766, .0005); t("세 번", 72.9 / (72.9 + 495 * .0025), .983, .0005); t("10% 가게", F(900, 1350), F(2, 3)); t("침입", 0.99 / (0.99 + 99.99), .01, .0005)
 t("8장", 10000 * .01 + 1000 * .1, 200, 1e-9); t("야외", .6 * 100 - .4 * 50, 40, 1e-9); t("갈림", 70 / 150, .467, .0005); t("뽑기", 2000 * .2 - 500, -100, 1e-9)
+t("1장 176가지", sum(C(10, k) for k in range(7, 11)), 176); t("7장 판정", (90 + 9405) / 10000, .95, .001)
 print(f"검산 {sum(ok)}/{len(ok)}")
-pages = sorted(glob.glob(ROOT + "/*.html")) + [ROOT + "/practice/index.html"]
+pages = [f for f in sorted(glob.glob(ROOT + "/*.html")) if not f.endswith("404.html")] + [ROOT + "/practice/index.html"]
 bad = ["사다리", "관통", "수포자", "통포자", "supoja", "포기한", "쉽죠", "당연히 아시", "기초인데", "Claude", "claude", "Anthropic"]
 for p in pages:
     s = open(p, encoding="utf-8").read(); txt = re.sub(r"<style.*?</style>", "", s, flags=re.S)
@@ -49,6 +50,18 @@ with sync_playwright() as pw:
                         if d.count(): d.click()
                         else: [q.locator(".fillb button").nth(j).click() for j in range(3)]
                         if "undefined" in q.inner_text() or "NaN" in q.inner_text(): er.append("벌칙 문구 " + q.inner_text()[-200:])
+                q = pg.locator(".show[data-who]").first; q.locator(".again").click(); q.locator("button[data-ok='1']").click()
+                if not q.locator(".r-ok").is_visible(): er.append("다시 풀기")
+                rp = pg.locator(".robo-pen")
+                if rp.count():
+                    import re as _r
+                    sm = lambda: int(_r.search(r"모두 (\d+)번", rp.inner_text()).group(1))
+                    rp.locator(".spin").click(); pg.wait_for_timeout(120); a = sm(); rp.locator(".spin").click(); pg.wait_for_timeout(120)
+                    if sm() != a + 1 or "주판봇의 벌칙" not in rp.inner_text() or "undefined" in rp.inner_text(): er.append("주판봇 벌칙")
+                    else: print("주판봇 벌칙 한 번에 한 번만 확인")
+                pg.locator("#nomath").click()
+                if pg.locator(".mathbox").first.is_visible(): er.append("수식 접기")
+                pg.locator("#nomath").click()
                 pg.locator(".bet").first.click(); pg.locator(".aisec .bt").click()
                 for i in range(pg.locator(".wg .bt").count()):
                     pg.locator(".wg .bt").nth(i).click()
