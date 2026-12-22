@@ -30,6 +30,9 @@ def play(pg, q, er):
         g.locator(".undo").click()
         for i in (1, 2, 3): g.locator(f".chips [data-i='{i}']").click()
     if not done(): er.append(f"벌칙 통과 안 됨 {k}")
+    if not q.locator(".pen.ev").count() and "ev" not in (q.get_attribute("class") or "").split(): er.append("이벤트 화면 아님")
+    q.locator(".evx2").click()
+    if pg.locator(".pen.ev").count() or pg.evaluate("document.documentElement.style.overflow"): er.append("이벤트 화면 닫기")
     return k
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = sys.argv[1] if len(sys.argv) > 1 else None
 D = range(1, 7); P2 = list(product(D, D)); C = math.comb; ok = []
@@ -93,6 +96,7 @@ with sync_playwright() as pw:
                     rp.locator(".spin").click(); pg.wait_for_timeout(120); play(pg, rp, er); a = sm(); rp.locator(".spin").click(); pg.wait_for_timeout(120)
                     if sm() != a + 1 or "주판봇의 벌칙" not in rp.inner_text() or "undefined" in rp.inner_text(): er.append("주판봇 벌칙")
                     else: print("주판봇 벌칙 한 번에 한 번만 확인")
+                pg.keyboard.press("Escape")
                 pg.locator("#nomath").click()
                 if pg.locator(".mathbox").first.is_visible(): er.append("수식 접기")
                 pg.locator("#nomath").click()

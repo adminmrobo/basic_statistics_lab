@@ -105,19 +105,64 @@ function face(img,k){img.src=PRE+"assets/chars/"+k+".webp"}
 var DRAWN={x1:"asst",x2:"sia",x3:"moa"};              /* 벌칙 그림에 나온 수강생. 다른 사람이 걸리면 얼굴 그림으로 대신한다 */
 function see(e,where){e.scrollIntoView({behavior:reduce?"auto":"smooth",block:where||"center"})}
 function sayHtml(w,k,n,t){return '<div class="say" data-who="'+w+'"><img class="who" src="'+PRE+'assets/chars/'+w+'_'+k+'.webp" alt=""><div class="bub"><div class="name">'+n+'</div><p>'+t+'</p></div></div>'}
+/* 벌칙 이벤트 화면: 벌칙 상자를 온 화면 무대로 바꾼다. 상자는 제자리에 있고 맨 위층에 띄우기만 한다 */
+var evNow=null;
+function spriteImg(k){return '<img src="'+PRE+'assets/chars/'+k+'.webp" alt="">'}
+function openEvent(box,who,name,head,next){
+  if(evNow===box){if(next)next();return}
+  if(evNow)closeEvent();
+  if(!$(".evbar",box)){
+    box.insertAdjacentHTML("afterbegin",'<div class="evbar"><b></b><button type="button" class="bt evx">✕ 수업으로 돌아가기</button></div>');
+    $(".pt",box).insertAdjacentHTML("afterend",'<div class="evcast">'+["x1","x2","x3"].map(function(x){return '<span data-x="'+x+'">'+spriteImg(x+"_e01")+x.toUpperCase()+'</span>'}).join("")+'</div><div class="evfly"></div>');
+    box.insertAdjacentHTML("beforeend",'<div class="evcut" hidden></div>');
+    $(".evx",box).onclick=function(){closeEvent()};
+  }
+  $(".evbar b",box).textContent="🎡 벌칙 이벤트 · "+name;
+  $(".evfly",box).innerHTML=sayHtml("fly","e16","초파리 연구원",["온다, 온다. 내가 제일 기다린 시간이야.","누가 걸려도 재미있겠는걸? 확률은 셋 다 1/3이라며.","나는 구경만 할게. 아, X3가 나오면 심사는 내 몫이지."][Math.floor(Math.random()*3)]);
+  $$(".evcast span",box).forEach(function(x){x.classList.remove("win")});
+  box.classList.add("ev");box.classList.remove("gaming");box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","벌칙 이벤트 — "+name);
+  if(box.showPopover){box.setAttribute("popover","manual");box.showPopover()}
+  document.documentElement.style.overflow="hidden";box.scrollTop=0;evNow=box;
+  cut(box,'<p class="evh">'+head+'</p><p class="evs">벌칙 이벤트 시작</p><div class="evrow">'+spriteImg("x1_e01")+spriteImg("x2_e01")+spriteImg("x3_e01")+'</div><div class="evme">'+spriteImg(who+"_e24")+'</div><p class="evt">'+name+', 무대로!</p>',2300,function(){if(next)next();else $(".spin",box).focus({preventScroll:true})});
+}
+function closeEvent(){
+  var box=evNow;if(!box)return;evNow=null;
+  if(box.hidePopover&&box.hasAttribute("popover")){box.hidePopover();box.removeAttribute("popover")}
+  box.classList.remove("ev","gaming");["role","aria-modal","aria-label"].forEach(function(a){box.removeAttribute(a)});var c=$(".evcut",box);c.hidden=true;c.innerHTML="";$$(".confetti",box).forEach(function(x){x.remove()});
+  document.documentElement.style.overflow="";$(".spin",box).focus({preventScroll:true});
+  var h=box.closest(".show");if(h&&!h.classList.contains("free-pen"))see(h.classList.contains("lost")&&$(".exp",h)||box,"center");
+}
+/* 온 화면 컷: 잠깐 보여 주고 넘어간다. 누르면 바로 넘어간다 */
+function cut(box,html,ms,cb){
+  var c=$(".evcut",box),end=false,done=function(){if(end)return;end=true;clearTimeout(t);c.hidden=true;c.innerHTML="";c.onclick=null;if(evNow===box)cb()};
+  if(reduce){cb();return}
+  c.innerHTML='<div class="evin">'+html+'<small>화면을 누르면 바로 넘어가요</small></div>';c.hidden=false;c.onclick=done;var t=setTimeout(done,ms);
+}
+document.addEventListener("keydown",function(e){
+  if(!evNow)return;if(e.key==="Escape"){closeEvent();return}if(e.key!=="Tab")return;
+  var f=$$("button",evNow).filter(function(x){return !x.disabled&&x.offsetParent!==null||x.getClientRects().length&&!x.disabled}),i=f.indexOf(document.activeElement);if(!f.length)return;
+  if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault();f[0].focus()}
+});
 function runPenalty(box,who,name){
+  if(evNow!==box)return openEvent(box,who,name,who==="robo"?"반전!":"돌림판!",function(){runPenalty(box,who,name)});
   var P=JSON.parse($("#pen-data").textContent),body=$(".pbody",box),w=$(".w",box),b=$(".spin",box),turn=+(w.dataset.t||0);
-  b.disabled=true;b.textContent="돌아가는 중…";body.innerHTML="";see($(".wheel",box));
+  box.classList.remove("gaming");$$(".evcast span",box).forEach(function(x){x.classList.remove("win")});b.disabled=true;b.textContent="돌아가는 중…";body.innerHTML="";box.scrollTop=0;
   var pick=["x1","x2","x3"][Math.floor(Math.random()*3)],mid={x1:60,x2:180,x3:300}[pick];turn=Math.ceil(turn/360)*360+1440+(360-mid);w.dataset.t=turn;w.style.transform="rotate("+turn+"deg)";
   setTimeout(function(){
     tally[pick]++;var n=tally.x1+tally.x2+tally.x3,d=P[pick],lab=pick.toUpperCase();
-    body.innerHTML=sayHtml(pick,"e01",lab,SND[pick])+(d.img&&DRAWN[pick]===who?'<figure class="pic small"><img src="'+PRE+'assets/img/pen_'+pick+'.webp" alt="'+d.img+'"></figure>':'')+
+    body.innerHTML=sayHtml(pick,"e01",lab,SND[pick])+''+
       '<p class="gt"><img src="'+PRE+'assets/chars/'+who+'_e20.webp" alt=""><span><b>'+name+'의 벌칙 게임</b><br>'+{x1:"몇 번 나올지 맞히기",x2:"그림으로 맞히기",x3:"초파리에게 말로 설명하기"}[pick]+'</span></p><div class="game" data-g="'+pick+'"></div><div class="pr" aria-live="polite"></div>'+
       '<p class="tally">벌칙 장부: X1 '+tally.x1+'번 · X2 '+tally.x2+'번 · X3 '+tally.x3+'번 (모두 '+n+'번). 각각 걸릴 확률은 1/3이지만, 몇 번 돌려서는 고르게 나오지 않을 수 있어요.</p>';
     var g=$(".game",body),pr=$(".pr",body);
-    function pass(t){g.classList.add("clear");$$("button",g).forEach(function(x){x.disabled=true});pr.innerHTML='<div class="stamp">벌칙 통과!</div>'+t+sayHtml(who,"e12",name,who==="robo"?"삐빅! 해냈다! 이제 벌칙은 그만…":"해냈어요! 도와주셔서 고마워요.");var hd=box.closest(".show"),im=hd&&$(".sh img",hd);if(im)face(im,who+"_e12");see(pr,"nearest")}
+    function pass(t){g.classList.add("clear");$$("button",g).forEach(function(x){x.disabled=true});pr.innerHTML='<div class="stamp">벌칙 통과!</div>'+t+sayHtml(who,"e12",name,who==="robo"?"삐빅! 해냈다! 이제 벌칙은 그만…":"해냈어요! 도와주셔서 고마워요.");var hd=box.closest(".show"),im=hd&&$(".sh img",hd);if(im)face(im,who+"_e12");
+      pr.insertAdjacentHTML("beforeend",'<div class="btns evend"><button type="button" class="bt primary evx2">수업으로 돌아가기</button><button type="button" class="bt evmore">🎡 한 번 더 돌리기</button></div>');
+      $(".evx2",pr).onclick=closeEvent;$(".evmore",pr).onclick=function(){b.click()};
+      if(!reduce&&evNow===box){box.insertAdjacentHTML("beforeend",'<div class="confetti" aria-hidden="true">'+rep(36,function(i){return '<i style="left:'+(i*2.8)+'%;animation-delay:'+(i*7%10/12)+'s;background:'+["#f0b632","#0b7a75","#e58fb0","#c22d2d"][i%4]+'"></i>'})+'</div>');setTimeout(function(){$$(".confetti",box).forEach(function(x){x.remove()})},3600)}
+      see($(".stamp",pr),"center")}
     ({x1:gameToss,x2:gameDraw,x3:gameSay})[pick](g,pr,d,pass);
-    b.disabled=false;b.textContent="🎡 다른 벌칙 돌리기";see($(".gt",body),"start");
+    b.disabled=false;b.textContent="🎡 다른 벌칙 돌리기";$('[data-x="'+pick+'"]',$(".evcast",box)).classList.add("win");
+    if(evNow!==box)return;
+    setTimeout(function(){if(evNow!==box)return;cut(box,'<p class="evh">'+lab+' 당첨!</p>'+(d.img&&DRAWN[pick]===who?'<figure><img src="'+PRE+'assets/img/pen_'+pick+'.webp" alt="'+d.img+'"></figure>':'<div class="evrow two">'+spriteImg(pick+"_e01")+spriteImg(who+"_e20")+'</div>')+'<p class="evt">'+{x1:"몇 번 나올지 맞히기",x2:"그림으로 맞히기",x3:"초파리에게 말로 설명하기"}[pick]+'</p>',1900,function(){box.classList.add("gaming");box.scrollTop=0;var f=$("button",g);if(f)f.focus({preventScroll:true})})},reduce?0:700);
   },reduce?50:1850);
 }
 /* X1: 20번 중 몇 번일지 먼저 맞히고, 직접 하나씩 던진다. 2번 이내로 맞히면 통과 */
@@ -159,7 +204,7 @@ $$(".show[data-who]").forEach(function(q){
     if(q.dataset.done)return;q.dataset.done=1;var ok=b.dataset.ok==="1";
     $$(".opts button",q).forEach(function(x){x.disabled=true;if(x.dataset.ok==="1")x.classList.add("ok")});if(!ok)b.classList.add("no");
     face(img,who+(ok?"_e10":"_e24"));res.hidden=false;$(".r-ok",res).hidden=!ok;$(".r-no",res).hidden=ok;
-    pen.hidden=false;q.classList.toggle("lost",!ok);if(!ok)setTimeout(function(){see(pen)},reduce?0:1100);$(".pw",pen).innerHTML=ok?"<b>"+name+"은(는) 벌칙을 피했어요!</b> 그래도 벌칙 게임이 궁금하면 재미로 돌려 보세요.":"<b>"+name+", 돌림판 앞으로!</b> 돌림판을 돌리고, "+name+"이(가) 벌칙 게임을 통과하게 도와주세요.";
+    pen.hidden=false;q.classList.toggle("lost",!ok);if(!ok)setTimeout(function(){if(q.dataset.done&&!evNow)openEvent(pen,who,name,"오답!")},reduce?0:1300);$(".pw",pen).innerHTML=ok?"<b>"+name+"은(는) 벌칙을 피했어요!</b> 그래도 벌칙 게임이 궁금하면 재미로 돌려 보세요.":"<b>"+name+", 돌림판 앞으로!</b> 돌림판을 돌리고, "+name+"이(가) 벌칙 게임을 통과하게 도와주세요.";
     var t=$(".pw",pen);t.innerHTML=t.innerHTML.replace(/시아은\(는\)/g,"시아는").replace(/모아은\(는\)/g,"모아는").replace(/하루은\(는\)/g,"하루는").replace(/이\(가\)/g,"가");
   })});
   $(".again",q).addEventListener("click",function(){delete q.dataset.done;$$(".opts button",q).forEach(function(x){x.disabled=false;x.classList.remove("ok","no")});res.hidden=true;pen.hidden=true;$(".pbody",pen).innerHTML="";face(img,who+"_e09");$(".opts button",q).focus()});

@@ -188,3 +188,18 @@ figure.pic{margin:18px 0;border:1px solid var(--rule);border-radius:14px;overflo
 .gpic{margin-top:10px}
 @media (prefers-reduced-motion:reduce){.stamp{animation:none}}
 .show .sh .tz{display:inline;font-size:inherit;color:#8a4d00}
+/* 벌칙 이벤트 화면 */
+.evbar,.evcast,.evfly,.evcut{display:none}
+.pen.ev{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:0 max(16px,calc(50% - 340px)) 40px;overflow:auto;overscroll-behavior:contain;z-index:999;color:inherit;background:#fff}
+.pen.ev::backdrop{background:#fff}
+.ev .evbar{display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:3;background:#fff;border-bottom:3px solid #f0b632;padding:10px 0;margin-bottom:16px}.evbar .bt{min-height:44px;white-space:nowrap}
+.ev .pt{grid-template-columns:1fr;justify-items:center;text-align:center;gap:20px;padding-top:12px}.ev .wheel{zoom:1.6}.ev .spin{font-size:20px;padding:12px 28px;min-height:56px}
+.ev .evcast{display:flex;justify-content:center;gap:18px;margin:16px 0}.evcast span{display:flex;flex-direction:column;align-items:center;font-weight:700;border:3px solid transparent;border-radius:14px;padding:4px 10px}.evcast img{width:72px;height:72px;object-fit:contain}.evcast .win{border-color:#f0b632;background:#fff8e1}
+.ev .evfly{display:block}.ev .pbody{border-top:0;padding-top:0}.ev:not(.gaming) .pbody{display:none}.ev.gaming .pt,.ev.gaming .evcast,.ev.gaming .evfly{display:none}
+.evend{display:none}.ev .evend{display:flex}.ev .stamp{font-size:34px;padding:8px 24px}
+.ev .evcut:not([hidden]){display:grid;place-items:center;position:fixed;inset:0;z-index:5;cursor:pointer;text-align:center;padding:16px;overflow:hidden;background:radial-gradient(circle,#fff 0 22%,transparent 60%),repeating-conic-gradient(#ffe28a 0 10deg,#fff3c9 10deg 20deg)}
+.evin{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:560px;width:100%}.evcut p{margin:0}.evcut .evh{font-size:clamp(48px,15vw,84px);font-weight:700;line-height:1.1;color:#b3261e;animation:evpop .45s cubic-bezier(.2,1.6,.4,1) both}.evcut .evs,.evcut .evt{font-size:clamp(20px,5.6vw,28px);font-weight:700}
+.evcut img{max-width:100%}.evrow{display:flex;justify-content:center;gap:10px}.evrow img{width:92px;height:92px;object-fit:contain;animation:evup .5s both}.evrow img:nth-child(2){animation-delay:.15s}.evrow img:nth-child(3){animation-delay:.3s}.evrow.two img{width:130px;height:130px}
+.evme img{width:150px;height:150px;object-fit:contain;animation:evup .5s .5s both}.evcut figure{margin:0;border:4px solid #fff;border-radius:16px;overflow:hidden;animation:evpop .45s both}.evcut figure img{display:block;width:100%}.evcut small{color:#5a4a1c}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}.confetti i{position:absolute;top:-20px;width:9px;height:14px;animation:evfall 2.6s ease-in both}
+@keyframes evpop{from{transform:scale(.3);opacity:0}}@keyframes evup{from{transform:translateY(60px);opacity:0}}@keyframes evfall{to{transform:translateY(110vh) rotate(540deg)}}
