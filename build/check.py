@@ -3,6 +3,34 @@ import re, sys, os, glob, json, math
 from fractions import Fraction as F
 from itertools import product, permutations
 from playwright.sync_api import sync_playwright
+kinds = set()
+def play(pg, q, er):
+    """벌칙 게임 하나를 사람처럼 푼다: 먼저 틀려 보고, 다시 해서 통과한다."""
+    g = q.locator(".game"); k = g.get_attribute("data-g"); pen = pg.evaluate("JSON.parse(document.getElementById('pen-data').textContent)"); G = pen[k]["g"]; done = lambda: q.locator(".pr .stamp:not(.no)").count() == 1
+    if k == "x1":
+        m = round(pen["x1"]["p"] * 20)
+        for t in range(30):
+            v = int(g.locator("output").inner_text())
+            for _ in range(abs(v - m)): g.locator("[data-m='%d']" % (1 if m > v else -1)).click()
+            g.locator(".go").click(); g.locator(".one").click(); g.locator(".all").click(); q.locator(".stamp").wait_for()
+            if g.locator(".sq i").count() != 20: er.append("X1 횟수")
+            hit = g.locator(".sq i.h").count()
+            if done() != (abs(hit - m) <= 2): er.append("X1 판정")
+            if done(): break
+            q.locator(".re").click()
+    elif k == "x2":
+        an = G[2]; idx = list(range(an)) if isinstance(an, int) else an; b = g.locator("[data-i]")
+        b.nth(idx[0]).click(); g.locator(".chk").click()
+        if done(): er.append("X2 오답 통과")
+        for x in idx[1:]: b.nth(x).click()
+        g.locator(".chk").click()
+    else:
+        for i in (2, 1, 3): g.locator(f".chips [data-i='{i}']").click()
+        if done(): er.append("X3 오답 통과")
+        g.locator(".undo").click()
+        for i in (1, 2, 3): g.locator(f".chips [data-i='{i}']").click()
+    if not done(): er.append(f"벌칙 통과 안 됨 {k}")
+    return k
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = sys.argv[1] if len(sys.argv) > 1 else None
 D = range(1, 7); P2 = list(product(D, D)); C = math.comb; ok = []
 def t(name, a, b, tol=0): 
@@ -54,9 +82,7 @@ with sync_playwright() as pw:
                     q.locator(f"button[data-ok='{i % 2}']").first.click(); 
                     for _ in range(4):
                         q.locator(".spin").click(); pg.wait_for_timeout(90)
-                        d = q.locator(".doit"); 
-                        if d.count(): d.click()
-                        else: [q.locator(".fillb button").nth(j).click() for j in range(3)]
+                        kinds.add((pg.url[-9:], play(pg, q, er)))
                         if "undefined" in q.inner_text() or "NaN" in q.inner_text(): er.append("벌칙 문구 " + q.inner_text()[-200:])
                 q = pg.locator(".show[data-who]").first; q.locator(".again").click(); q.locator("button[data-ok='1']").click()
                 if not q.locator(".r-ok").is_visible(): er.append("다시 풀기")
@@ -64,7 +90,7 @@ with sync_playwright() as pw:
                 if rp.count():
                     import re as _r
                     sm = lambda: int(_r.search(r"모두 (\d+)번", rp.inner_text()).group(1))
-                    rp.locator(".spin").click(); pg.wait_for_timeout(120); a = sm(); rp.locator(".spin").click(); pg.wait_for_timeout(120)
+                    rp.locator(".spin").click(); pg.wait_for_timeout(120); play(pg, rp, er); a = sm(); rp.locator(".spin").click(); pg.wait_for_timeout(120)
                     if sm() != a + 1 or "주판봇의 벌칙" not in rp.inner_text() or "undefined" in rp.inner_text(): er.append("주판봇 벌칙")
                     else: print("주판봇 벌칙 한 번에 한 번만 확인")
                 pg.locator("#nomath").click()
