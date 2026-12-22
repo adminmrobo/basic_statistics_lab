@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3장 · 더하기와 빼기 — 겹친 돈을 두 번 세지 않았어? | 주판봇의 확률 장부</title><meta name="description" content="확률을 더하고 빼는 법을 배우는 3장. 겹치는 손님을 두 번 세는 실수와, 적어도 한 번을 거꾸로 구하는 요령을 100명 점판으로 확인합니다.">
+<meta name="ahnboat:skill" content="ai-lab-explainer-plain 1.6">
+<meta property="og:type" content="website"><meta property="og:title" content="3장 · 더하기와 빼기 — 겹친 돈을 두 번 세지 않았어? | 주판봇의 확률 장부"><meta property="og:description" content="확률을 더하고 빼는 법을 배우는 3장. 겹치는 손님을 두 번 세는 실수와, 적어도 한 번을 거꾸로 구하는 요령을 100명 점판으로 확인합니다."><meta property="og:image" content="https://adminmrobo.github.io/basic_statistics_lab/assets/img/og_ch03.jpg"><meta property="og:url" content="https://adminmrobo.github.io/basic_statistics_lab/ch03.html">
+<meta name="citation_title" content="3장 · 더하기와 빼기 — 겹친 돈을 두 번 세지 않았어? | 주판봇의 확률 장부"><meta name="citation_author" content="안상선"><meta name="dc.title" content="3장 · 더하기와 빼기 — 겹친 돈을 두 번 세지 않았어? | 주판봇의 확률 장부"><meta name="dc.date" content="2026-12-23"><meta name="dc.language" content="ko"><meta name="dcterms.isPartOf" content="주판봇의 확률 장부">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --panel:#f6f8fa; --panel2:#eef2f6; --rule:#d5dbe2;
+  --text:#16212b; --muted:#5b6874;
+  --stain:#9b3fb5; --gfp:#13733a; --eye:#c9302c; --amber:#a35c00; --info:#1e55c8;
+  --stain-soft:#f6ecfa; --gfp-soft:#e7f5ec; --eye-soft:#fcebea; --amber-soft:#fdf3e1; --info-soft:#e6eefb;
+  --c-doc:#7a3fd6; --c-asst:#c42a6e; --c-fly:#c93030; --c-robo:#0b7a86; --c-sia:#5a5a6e; --c-moa:#93651a; --c-x:#2b2f45;
+  --accent:#1e55c8;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:66px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.8 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3,p,li,td,th{word-break:keep-all}
+a{color:var(--info)}
+code,pre,.mono{font-family:var(--mono)}
+:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+
+/* nav */
+nav.top{position:sticky;top:0;z-index:50;height:54px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+nav.top .wrap{display:flex;align-items:center;gap:14px;height:54px}
+nav.top .brand{font-weight:700;white-space:nowrap;text-decoration:none;color:var(--text)}
+nav.top .brand b{color:var(--accent)}
+nav.top .links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+nav.top .links::-webkit-scrollbar{display:none}
+nav.top .links a{font-size:14px;text-decoration:none;color:var(--muted);padding:4px 8px;border-radius:6px;white-space:nowrap}
+nav.top .links a:hover,nav.top .links a.on{background:var(--panel2);color:var(--text)}
+#prog{font-size:13px;color:var(--muted);white-space:nowrap}
+#prog b{color:var(--gfp)}
+#progbar{position:absolute;left:0;bottom:-1px;height:3px;background:var(--gfp);width:0;transition:width .3s}
+
+/* hero */
+header.hero{position:relative;padding:28px 0 40px;border-bottom:1px solid var(--rule);overflow:hidden}
+header.hero::before{content:"";position:absolute;right:-80px;top:-60px;width:520px;height:520px;opacity:.5;
+  background-image:radial-gradient(circle at 50% 50%,transparent 9px,var(--rule) 10px,transparent 11px);background-size:28px 24px;
+  -webkit-mask:radial-gradient(circle at 70% 30%,#000 0,transparent 65%);mask:radial-gradient(circle at 70% 30%,#000 0,transparent 65%)}
+.cover{position:relative;margin:0 0 22px;border-radius:14px;overflow:hidden;border:1px solid var(--rule);background:var(--panel);aspect-ratio:16/9}
+.cover img.art{width:100%;height:100%;object-fit:cover;display:block}
+.cover .lineup{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:clamp(2px,1vw,10px);padding:0 10px 4%;
+  background:linear-gradient(180deg,#f7f9fc 0%,#eef3fb 60%,#e3ebf7 100%)}
+.cover .lineup .grid{position:absolute;left:4%;top:8%;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;opacity:.75}
+.cover .lineup .grid i{display:block;width:clamp(14px,3vw,34px);aspect-ratio:1;border:1px solid #c9d4e4;background:#fff;border-radius:3px}
+.cover .lineup .grid i.h{background:var(--gfp-soft);border-color:#9fd1b1}
+.cover .lineup img{height:clamp(40px,10vw,118px);width:auto;min-width:0}
+.cover .lineup img.sm{height:clamp(26px,6.5vw,78px)}
+.cover.has-art .lineup{display:none}
+.hero-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start}
+.eyebrow{font-size:13px;letter-spacing:.08em;color:var(--accent);font-weight:700}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.2;margin:.2em 0 .3em}
+h1 small{display:block;font-size:.42em;color:var(--muted);font-weight:500;margin-top:.4em}
+.lead{font-size:17px;color:#2a3843}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.bt{appearance:none;border:1px solid var(--rule);background:#fff;color:var(--text);font:inherit;font-size:14px;padding:7px 13px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;line-height:1.4}
+.bt:hover{background:var(--panel)}
+.bt.primary{background:var(--gfp);border-color:var(--gfp);color:#fff}
+.bt.primary:hover{background:#0f6131}
+.bt.info{background:var(--info);border-color:var(--info);color:#fff}
+.bt[disabled]{opacity:.5;cursor:default}
+.log{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:14px 16px}
+.log .lab{font:600 12px var(--mono);color:var(--muted);letter-spacing:.06em;margin-bottom:6px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:20px}
+.kpi{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:24px;line-height:1.2}
+.kpi span{font-size:13px;color:var(--muted)}
+.kpi.g b{color:var(--gfp)}.kpi.m b{color:var(--stain)}.kpi.r b{color:var(--eye)}.kpi.a b{color:var(--amber)}
+
+/* say */
+.say{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.say img.who{width:64px;height:64px;flex:none;border-radius:12px;border:2px solid var(--cc,#999);background:#fff;object-fit:contain}
+.say .bub{border:1px solid var(--rule);border-left:4px solid var(--cc,#999);background:#fff;border-radius:10px;padding:6px 12px;min-width:0}
+.say .name{font-size:13px;color:var(--cc,#555);font-weight:700}
+.say p{margin:0}
+.say[data-who=doc]{--cc:var(--c-doc)}.say[data-who=asst]{--cc:var(--c-asst)}.say[data-who=fly]{--cc:var(--c-fly)}.say[data-who=robo]{--cc:var(--c-robo)}
+.say[data-who=sia]{--cc:var(--c-sia)}.say[data-who=moa]{--cc:var(--c-moa)}.say[data-who^=x]{--cc:var(--c-x)}
+.say[data-who^=x] p{color:var(--muted);font-style:italic}
+.talk{margin:12px 0}
+
+/* sections */
+section{padding:56px 0;border-bottom:1px solid var(--rule)}
+section h2{font-size:clamp(24px,3vw,34px);line-height:1.3;margin:0 0 .4em}
+.sub{color:var(--muted);margin-top:-6px}
+.box{border:1px solid var(--rule);border-radius:12px;padding:18px 20px;background:var(--panel)}
+.first3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.first3 .box h3{margin:0 0 4px;font-size:17px}
+.first3 .box p{margin:0}
+details{border:1px solid var(--rule);border-radius:10px;background:#fff;margin:12px 0}
+details>summary{cursor:pointer;padding:10px 14px;font-weight:500;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"▸ ";color:var(--muted)}
+details[open]>summary::before{content:"▾ "}
+details>.in{padding:0 16px 14px}
+.abbr{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.abbr dt{font-family:var(--mono);font-weight:600}
+.abbr dd{margin:0;color:#2a3843}
+.mini{border-collapse:collapse;width:100%;font-size:15px}.mini td,.mini th{border-bottom:1px solid var(--rule);padding:5px 8px;text-align:left;vertical-align:top}.mini code{white-space:nowrap;font-size:14px}
+@media (max-width:560px){.mini code{white-space:normal}}
+
+.cast{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cast .c{border:1px solid var(--rule);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;background:#fff}
+.cast .c img{width:72px;height:72px;object-fit:contain;flex:none}
+.cast .c b{display:block}
+.cast .c span{font-size:14px;color:var(--muted);line-height:1.6;display:block}
+.cast h3{grid-column:1/-1;margin:14px 0 0;font-size:16px;color:var(--muted)}
+
+/* map */
+.route{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.route .team{border:1px solid var(--rule);border-radius:12px;padding:14px;background:#fff;position:relative}
+.route .team .who{display:flex;align-items:center;gap:8px;font-weight:700}
+.route .team .who img{width:44px;height:44px;object-fit:contain}
+.route ol{margin:8px 0 10px;padding-left:20px}
+.route ol a{text-decoration:none}
+.route .exam-tag{display:flex;align-items:center;gap:8px;background:var(--amber-soft);border-left:4px solid var(--amber);border-radius:8px;padding:6px 10px;font-size:14px}
+.route .exam-tag img{width:36px;height:36px;object-fit:contain}
+
+/* part */
+.level{padding-top:64px}
+.phead{display:flex;gap:16px;align-items:center}
+.hex{width:58px;height:64px;flex:none;display:grid;place-items:center;font-weight:700;font-size:22px;color:#fff;background:var(--accent);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.phead h2{margin:0}
+.phead .sub{margin:0}
+.duo{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--rule);border-radius:99px;padding:2px 10px 2px 3px;font-size:14px;background:#fff}
+.chip img{width:28px;height:28px;object-fit:contain}
+.scene{margin:16px 0;border-radius:12px;overflow:hidden;border:1px solid var(--rule);aspect-ratio:3/2;max-height:420px;width:100%;background:var(--panel)}
+.scene img{width:100%;height:100%;object-fit:cover;display:block}
+.scene.none{display:none}
+.rhythm{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.rhythm .box h4{margin:0 0 4px;font-size:15px}
+.rhythm .box p{margin:0}
+.rhythm .sit{background:var(--eye-soft);border-color:#f0c6c3}
+.rhythm .sit h4{color:var(--eye)}
+.rhythm .pri{background:var(--amber-soft);border-color:#efd8ad}
+.rhythm .pri h4{color:var(--amber)}
+.mapline{font-size:15px;color:var(--muted);border-left:3px solid var(--accent);padding:2px 10px;margin:8px 0}
+.mapline b{color:var(--accent)}
+.workline{background:var(--gfp-soft);border-left:4px solid var(--gfp);border-radius:8px;padding:8px 12px;margin:8px 0}
+
+/* card */
+article.card{border:1px solid var(--rule);border-radius:14px;margin:64px 0 0;background:#fff;box-shadow:0 1px 2px rgba(22,33,43,.06)}
+article.card>.ch{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;padding:16px 20px 6px}
+article.card h3{margin:0;font-size:20px}
+.cmd{font:600 14px var(--mono);background:var(--info-soft);color:var(--info);padding:2px 8px;border-radius:6px}
+.cnum{margin-left:auto;font-size:13px;color:var(--muted)}
+.cbody{padding:0 20px 20px}
+.desc{margin:6px 0 12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.why{border:1px solid #c7d6f3;background:var(--info-soft);border-radius:10px;padding:14px 16px}
+.why h4,.mathbox h4{margin:0 0 6px;font-size:15px}
+.why ol{margin:0;padding-left:20px}
+.why .easy{margin-top:6px;font-weight:500}
+.mathbox{border:1px solid #efd8ad;background:var(--amber-soft);border-radius:10px;padding:14px 16px}
+.mathbox h4{color:var(--amber)}
+.mathbox table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}
+.mathbox td,.mathbox th{border-bottom:1px solid #ecd9b5;padding:4px 6px;text-align:left;vertical-align:top}
+.mathbox .calc{font-family:var(--mono);background:#fff;border-radius:6px;padding:6px 8px;margin:6px 0;font-size:14px}
+.mathbox .say img.who{width:48px;height:48px}
+.ai{border:1px dashed var(--stain);background:var(--stain-soft);border-radius:10px;padding:12px 14px;margin:12px 0}
+.ai b{color:var(--stain)}
+.tip{font-size:15px;color:#2a3843;background:var(--panel);border-radius:8px;padding:8px 12px;margin:12px 0}
+.tip::before{content:"💡 "}
+
+/* part end */
+.pend{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pend>div{border:1px solid var(--rule);border-radius:12px;padding:16px 18px;background:#fff}
+.pend h3{margin:0 0 8px;font-size:18px}
+.pk{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 8px;margin-right:6px;color:#fff}
+.pk.k0{background:var(--gfp)}.pk.k1{background:var(--info)}.pk.k2{background:var(--stain)}
+.quiz .q{margin:10px 0 14px}
+.quiz .q p{margin:0 0 6px;font-weight:500}
+.quiz .opts{display:flex;flex-direction:column;gap:5px}
+.quiz .opts button{appearance:none;text-align:left;font:inherit;font-size:15px;border:1px solid var(--rule);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer}
+.quiz .opts button.ok{background:var(--gfp-soft);border-color:var(--gfp)}
+.quiz .opts button.no{background:var(--eye-soft);border-color:var(--eye)}
+.quiz .why{display:none;margin-top:6px;font-size:14px;background:var(--panel);border:0}
+.quiz .q.answered .why{display:block}
+
+/* exam */
+.exam{margin-top:28px;border:2px solid var(--amber);border-radius:16px;padding:20px;background:linear-gradient(180deg,#fffaf0,#fff)}
+.exam .eh{display:flex;gap:16px;align-items:center}
+.exam .eh img{width:120px;height:120px;object-fit:contain;flex:none;transition:opacity .2s}
+.exam h3{margin:0;font-size:22px}
+.exam .q{border-top:1px dashed #ecd9b5;padding:10px 0}
+.exam .q p{margin:0 0 6px;font-weight:500}
+.exam .opts{display:flex;flex-wrap:wrap;gap:6px}
+.exam .opts label{border:1px solid var(--rule);border-radius:8px;padding:4px 10px;background:#fff;cursor:pointer;font-family:var(--mono);font-size:15px}
+.exam .opts input{margin-right:6px}
+.exam .opts label.ok{background:var(--gfp-soft);border-color:var(--gfp)}
+.exam .opts label.no{background:var(--eye-soft);border-color:var(--eye)}
+.exam .ex{display:none;font-size:14px;color:#2a3843;margin-top:4px}
+.exam.graded .ex{display:block}
+.score{font-size:20px;font-weight:700;margin:10px 0}
+.verdict{display:none}
+.exam.graded .verdict{display:block}
+
+footer{padding:40px 0 60px;color:var(--muted);font-size:14px}
+footer a{color:var(--muted)}
+
+@media (max-width:980px){.hero-grid{grid-template-columns:1fr}}
+@media (max-width:860px){.two,.rhythm,.pend,.first3{grid-template-columns:1fr}.cast,.route{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.cast,.route{grid-template-columns:1fr}.say img.who{width:52px;height:52px}.wrap{padding:0 14px}
+  article.card>.ch,.cbody{padding-left:14px;padding-right:14px}.arr .c{min-width:32px;height:32px;font-size:14px}.exam .eh img{width:80px;height:80px}
+  nav.top .brand span{display:none}}
+/* ---- 주판봇의 확률 장부 전용 ---- */
+:root{--c-art:#3f5568;--accent:#0b7a86}
+.say[data-who=art]{--cc:var(--c-art)}
+.say[data-who^=x] p{font-style:normal}
+nav.top .brand b{color:var(--accent)}
+.cover{max-height:none}
+.lead{margin:0}
+.rhythm .box p+p,.box p+p{margin-top:8px}
+.route-list{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rp{border:1px solid var(--rule);border-radius:10px;padding:8px 12px;background:#fff}
+.rp a{font-weight:700;text-decoration:none}
+.rp small{display:block;color:var(--muted);font-size:14px;line-height:1.5}
+.rp.on{border:2px solid var(--accent);background:#eef8f9}
+article.card{margin:88px 0 0}
+article.card:first-of-type{margin-top:24px}
+main{padding:40px 0 56px}
+.h4{margin:24px 0 6px;font-size:17px}
+.fold>summary{font-weight:700}
+.fold>.talk,.fold>.in{padding:0 14px 10px}
+.q3{font-weight:700;color:var(--accent)}
+.meanline{background:var(--gfp-soft);border-left:4px solid var(--gfp);border-radius:8px;padding:10px 14px;margin:16px 0}
+.limit{background:var(--panel);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:15px}
+/* 조작판 */
+.wg{border:1px solid var(--rule);border-radius:14px;background:#fff;margin:18px 0;overflow:hidden}
+.wg>.wt{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;padding:12px 18px;background:var(--panel);border-bottom:1px solid var(--rule);font-weight:700}
+.wg>.wt small{font-weight:400;color:var(--muted);font-size:14px}
+.wg>.wb{padding:16px 18px 18px}
+.wrow{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 14px}
+.wrow label{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;font-size:15px;flex:1 1 230px}
+.wrow label b{min-width:52px;color:var(--accent);font-variant-numeric:tabular-nums}
+.wrow label span{min-width:9em}
+.wg input[type=range]{accent-color:var(--gfp);flex:1 1 130px;min-width:110px;height:28px}
+.wg .bt[aria-pressed=true]{background:var(--gfp);border-color:var(--gfp);color:#fff}
+.wout{border-top:1px dashed var(--rule);margin-top:14px;padding-top:12px;font-size:16px;font-variant-numeric:tabular-nums}
+.wout .big{font-size:24px;font-weight:700;color:var(--gfp)}
+.wout .bad{color:var(--eye)}
+.wnums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0 0}
+.wnums div{border:1px solid var(--rule);border-radius:10px;padding:8px 12px;background:var(--panel)}
+.wnums b{display:block;font-size:22px;line-height:1.3;font-variant-numeric:tabular-nums}
+.wnums span{font-size:13px;color:var(--muted);line-height:1.4;display:block}
+.wnums .hit{background:var(--gfp-soft);border-color:#9fd1b1}.wnums .hit b{color:var(--gfp)}
+.dots{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;max-width:560px}
+.dots i{aspect-ratio:1;border-radius:50%;background:#e3e8ee;border:1px solid #c6cfd9;transition:background .2s}
+.dots i.a{background:#7ea6f0;border-color:#1e55c8}.dots i.b{background:#f3c65c;border-color:#a35c00}.dots i.ab{background:#4aa56c;border-color:#13733a}
+.dots i.on{background:#f0b632;border-color:#a35c00}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--muted);margin:10px 0 0}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1px solid #c6cfd9;background:#e3e8ee}
+.lg i.a{background:#7ea6f0;border-color:#1e55c8}.lg i.b{background:#f3c65c;border-color:#a35c00}.lg i.ab{background:#4aa56c;border-color:#13733a}.lg i.r{background:#e58a86;border-color:#c9302c}
+.balls{display:flex;flex-wrap:wrap;gap:6px}
+.balls i{width:30px;height:30px;border-radius:50%;background:#dfe5ec;border:2px solid #8e9aa7}
+.balls i.y{background:#f0b632;border-color:#a35c00}
+.cases{display:flex;flex-wrap:wrap;gap:8px}
+.cases>div{border:2px solid var(--rule);border-radius:10px;padding:6px 10px;background:#fff;display:flex;gap:5px;align-items:center;transition:opacity .2s}
+.cases>div.on{border-color:var(--gfp);background:var(--gfp-soft)}
+.cases>div.off{opacity:.25}
+.cases img{width:44px;height:44px;object-fit:contain}
+.cn{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;font-weight:700;font-size:14px;background:#f8dc92;border:2px solid #a35c00;color:#5b3500}
+.cn.t{background:#e4e9ef;border-color:#7b8894;color:#3a4650}
+.bx{display:inline-grid;place-items:center;width:46px;height:38px;border-radius:7px;font-size:20px;border:2px solid #a35c00;background:#fdf3e1}
+.g36{display:grid;grid-template-columns:28px repeat(6,minmax(0,1fr));gap:4px;max-width:440px;text-align:center;font-variant-numeric:tabular-nums}
+.g36 span{display:grid;place-items:center;border-radius:6px;min-height:36px;font-size:15px}
+.g36 .hd{color:var(--muted);font-weight:700;min-height:24px;font-size:13px}
+.g36 .c{border:1px solid var(--rule);background:#fff}
+.g36 .c.off{opacity:.22}
+.g36 .c.on{background:var(--gfp);border-color:var(--gfp);color:#fff;font-weight:700;opacity:1}
+.die{appearance:none;width:52px;height:52px;border-radius:10px;border:2px solid #8e9aa7;background:#fff;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:7px;cursor:pointer}
+.die i{border-radius:50%;margin:2px}.die i.p{background:#2b2f45}
+.die[aria-pressed=true]{background:#dff2e6;border-color:var(--gfp)}.die[aria-pressed=true] i.p{background:var(--gfp)}
+.tb2{border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:16px}
+.tb2 th,.tb2 td{border:1px solid var(--rule);padding:8px 14px;text-align:center;transition:opacity .2s}
+.tb2 th{background:var(--panel);font-weight:500}
+.tb2 .off{opacity:.25}.tb2 .on{background:var(--gfp-soft);color:var(--gfp);font-weight:700;opacity:1}.tb2 .den{outline:2px solid var(--amber);outline-offset:-2px}
+.bar{display:grid;grid-template-columns:minmax(76px,auto) 1fr;gap:4px 10px;align-items:center;margin:8px 0;font-size:15px}
+.bar .tr{display:flex;height:28px;border-radius:6px;overflow:hidden;background:#eef2f6;border:1px solid var(--rule)}
+.bar .tr i{display:block;height:100%;transition:width .2s}
+.bar .tr .r{background:#d9605b}.bar .tr .g{background:#cfd8e2}.bar .tr .a{background:#7ea6f0}.bar .tr .b{background:#f3c65c}.bar .tr .ok{background:#4aa56c}
+.bar small{grid-column:2;color:var(--muted);line-height:1.4;font-size:14px}
+.wg svg{display:block;width:100%;height:auto;max-width:680px}
+.wg svg text{font-family:inherit;fill:#5b6874}
+.sq{display:flex;flex-wrap:wrap;gap:5px}.sq i{width:26px;height:26px;border-radius:5px;background:#e4e9ef;border:1px solid #9aa6b2}
+.sq i.h{background:#f0b632;border-color:#a35c00}
+/* 퀴즈와 벌칙 */
+.show{border:2px solid var(--c-robo);border-radius:16px;margin:26px 0 0;background:linear-gradient(180deg,#f1fafb,#fff 55%)}
+.show .sh{display:flex;gap:12px;align-items:center;padding:14px 18px 0}
+.show .sh img{width:84px;height:84px;object-fit:contain;flex:none}
+.show .sh b{display:block;font-size:18px}
+.show .sh span{font-size:15px;color:var(--muted);display:block;line-height:1.5}
+.show .sb{padding:8px 18px 18px}
+.show .qt{font-size:18px;font-weight:700;margin:10px 0}
+.show .opts{display:grid;gap:8px}
+.show .opts button{appearance:none;text-align:left;font:inherit;border:1.5px solid var(--rule);background:#fff;border-radius:10px;padding:10px 14px;cursor:pointer;min-height:46px}
+.show .opts button:hover{border-color:var(--c-robo)}
+.show .opts button.ok{background:var(--gfp-soft);border-color:var(--gfp);font-weight:500}
+.show .opts button.no{background:var(--eye-soft);border-color:var(--eye)}
+.show .opts button:disabled{cursor:default;color:inherit}
+.show .res{margin-top:14px}
+.show .exp{background:var(--amber-soft);border-left:4px solid var(--amber);border-radius:8px;padding:10px 14px;margin:10px 0}
+.pen{border:2px dashed #2b2f45;border-radius:14px;padding:14px 16px;margin-top:14px;background:#fff}
+.pen .pt{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.wheel{position:relative;width:150px;height:150px}
+.wheel .w{width:150px;height:150px;border-radius:50%;border:4px solid #2b2f45;background:conic-gradient(#ffd0df 0 120deg,#c9efec 120deg 240deg,#fdeaa9 240deg 360deg);transition:transform 1.8s cubic-bezier(.15,.75,.2,1);position:relative}
+.wheel .w b{position:absolute;left:50%;top:50%;width:40px;margin:-12px 0 0 -20px;text-align:center;line-height:24px}
+.wheel::after{content:"";position:absolute;left:50%;top:-8px;margin-left:-10px;border:10px solid transparent;border-top:18px solid var(--eye);border-bottom:0}
+.pen .pbody{margin-top:12px;border-top:1px dashed var(--rule);padding-top:12px}
+.tally{font-size:14px;color:var(--muted);margin:6px 0 0;font-variant-numeric:tabular-nums}
+.fillb{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.booth{border:1px solid #c9d3de;border-radius:14px;background:#f7f9fc;padding:12px 16px 8px;margin:26px 0 0}
+.booth h4{margin:0 0 4px;font-size:14px;color:var(--c-art);letter-spacing:.04em}
+/* 대결 */
+.duel{border:1px solid var(--rule);border-radius:16px;padding:20px;margin:64px 0 0}
+.duel h3,.onep h3,.aisec h3{margin:0 0 4px;font-size:22px}
+.duel .vs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.duel .vs>div{border:2px solid var(--cc);border-radius:12px;padding:12px;display:flex;gap:12px;align-items:center;background:#fff}
+.duel .vs img{width:80px;height:80px;object-fit:contain;flex:none}
+.duel .vs b{color:var(--cc);display:block}
+.duel .dres{margin-top:14px}
+.aisec{border:1px dashed var(--stain);background:var(--stain-soft);border-radius:16px;padding:20px;margin:64px 0 0}
+.aisec .aia{background:#fff;border-radius:10px;padding:12px 14px;border-left:4px solid var(--stain)}
+.aisec .find{margin-top:10px}
+.onep{border:1px solid #c9d3de;border-radius:16px;padding:20px;margin:64px 0 0;background:#fff}
+.onep .o3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.onep .o3>div{border:2px solid #2b2f45;border-radius:12px;padding:14px;text-align:center;background:var(--panel)}
+.onep .o3 b{display:block;font-size:24px;line-height:1.35;color:var(--accent);font-variant-numeric:tabular-nums}
+.onep .o3 span{font-size:15px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.pcard{display:block;border:1px solid var(--rule);border-radius:14px;overflow:hidden;text-decoration:none;color:inherit;background:#fff}
+.pcard:hover{border-color:var(--accent)}
+.pcard img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.pcard div{padding:10px 14px 14px}
+.pcard b{display:block;font-size:18px}
+.pcard .qq{color:var(--accent);font-weight:500}
+.pcard small{color:var(--muted);font-size:14px;line-height:1.5;display:block}
+.ptab{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.scene-p[hidden]{display:none}
+.mis{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.mis li{border:1px solid var(--rule);border-radius:10px;padding:10px 14px 10px 44px;position:relative;background:#fff}
+.mis li::before{content:"○";position:absolute;left:14px;top:9px;font-size:18px;color:#8e9aa7}
+.mis li.done{background:var(--gfp-soft);border-color:var(--gfp)}.mis li.done::before{content:"✓";color:var(--gfp);font-weight:700}
+.mis small{display:block;color:var(--muted)}
+.links2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.links2 a{border:1px solid var(--rule);border-radius:10px;padding:10px 14px;text-decoration:none;background:#fff}
+.links2 small{display:block;color:var(--muted)}
+@media (max-width:860px){.route-list,.pgrid{grid-template-columns:1fr 1fr}.onep .o3,.duel .vs,.links2{grid-template-columns:1fr}}
+@media (max-width:560px){.route-list,.pgrid{grid-template-columns:1fr}article.card{margin-top:64px}.wg>.wb{padding:14px 12px}.dots{gap:3px}.pen .pt{grid-template-columns:1fr;justify-items:start}.show .sb,.show .sh{padding-left:12px;padding-right:12px}.tb2{font-size:14px}.tb2 th,.tb2 td{padding:7px 8px}.duel,.aisec,.onep{padding:16px 14px}.g36 span{min-height:32px;font-size:14px}}
+article.card.level{padding-top:8px}
+.two{align-items:start}
+.bt.bet[aria-pressed=true],.ptab .bt[aria-pressed=true],.fillb .bt[aria-pressed=true]{background:var(--gfp);border-color:var(--gfp);color:#fff}
+.wrow label{flex:1 1 270px;flex-wrap:nowrap}.wrow label span{min-width:0;flex:0 1 auto}.wrow label b{min-width:58px;text-align:right}
+.wg svg{max-width:760px}
+@media (max-width:560px){.wrow label{flex-wrap:wrap;flex-basis:100%}.wrow label span{flex:1 0 100%}}
+.pcard img{height:auto}
+.box>p{margin:0}
+</style>
+<!-- px-fix v1 --><style id="px-fix">img{image-rendering:auto!important}</style><script id="px-fix-js">(function(){var R=window.ResizeObserver;function f(i){var n=i.naturalWidth,w=i.getBoundingClientRect().width;if(!n||!w)return;var s=w*(window.devicePixelRatio||1)/n;i.style.setProperty("image-rendering",s>=1.95?"pixelated":"auto","important")}var ro=R?new R(function(es){es.forEach(function(e){f(e.target)})}):null;function a(i){if(i.__px)return;i.__px=1;i.addEventListener("load",function(){f(i)});if(ro)ro.observe(i);f(i)}function all(r){(r||document).querySelectorAll&&(r||document).querySelectorAll("img").forEach(a)}function go(){all();if(window.MutationObserver)new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.tagName==="IMG")a(n);else all(n)})})}).observe(document.documentElement,{childList:true,subtree:true});window.addEventListener("resize",function(){document.querySelectorAll("img").forEach(f)})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script><!-- /px-fix -->
+</head><body data-pre="">
+<nav class="top" aria-label="목차"><div class="wrap"><a class="brand" href="index.html">주판봇의 <b>확률 장부</b></a><div class="links"><a href="index.html">목차</a><a href="ch01.html">1장</a><a href="ch02.html">2장</a><a href="ch03.html" class=on aria-current=page>3장</a><a href="ch04.html">4장</a><a href="ch05.html">5장</a><a href="ch06.html">6장</a><a href="ch07.html">7장</a><a href="ch08.html">8장</a><a href="practice/index.html">연습장</a></div></div><div id="progbar"></div></nav>
+<header class="hero"><div class="wrap"><figure class="cover" id="cover" data-img="cover_ch03"><img class="art" src="assets/img/cover_ch03.webp" alt="칠판에 파랑, 초록, 노랑으로 칠한 작은 네모 점판이 있다. 주판봇이 물음표를 띄우고 하루가 손을 내젓는다." width="1600" height="900" fetchpriority="high"></figure><div class="hero-grid"><div><div class="eyebrow">AHNBOAT LAB · 기초통계 1권 · 확률</div><h1>3장 · 더하기와 빼기<small>주판봇의 질문: “겹친 돈을 두 번 세지 않았어?”</small></h1><p class="lead">커피를 산 손님과 빵을 산 손님을 그냥 더하면 <b>둘 다 산 손님을 두 번</b> 세게 돼요. 돈이든 확률이든 겹친 것은 한 번 빼야 합니다.</p><div class="btns"><a class="bt primary" href="#add">▶ 단계 1부터</a><a class="bt" href="#duel">⚔ 대결만 보기</a><a class="bt" href="index.html">목차</a></div></div><div class="log" aria-label="특강실 대화"><div class="lab">[LOG] 확률 특강실 · 3일째</div><div class="talk"><div class="say" data-who="robo"><img class="who" src="assets/chars/robo_e01.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">주판봇</div><p>커피 손님 60%, 빵 손님 55%. 더하면 115%! 대박이야!</p></div></div><div class="say" data-who="asst"><img class="who" src="assets/chars/asst_e24.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">조수 하루</div><p>손님이 100명인데 115명이 샀다고요?</p></div></div><div class="say" data-who="fly"><img class="who" src="assets/chars/fly_e01.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">초파리 연구원</div><p>열다섯 명은 유령인가?</p></div></div><div class="say" data-who="robo"><img class="who" src="assets/chars/robo_e09.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">주판봇</div><p>삐빅… 매출은 맞는데 사람 수가 이상하네.</p></div></div><div class="say" data-who="doc"><img class="who" src="assets/chars/doc_e07.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">박사</div><p>오늘의 주제가 스스로 걸어 나왔군요.</p></div></div></div></div></div></div></header>
+<section id="first"><div class="wrap"><h2>처음 오신 분께 — 이 장을 3줄로</h2><div class="first3"><div class="box"><h3>무엇을</h3><p>“A이거나 B”의 확률을 더하고, 겹친 부분은 한 번 빼는 법을 배워요.</p></div><div class="box"><h3>왜 중요한가</h3><p>그냥 더하면 100%가 넘는 이상한 답이 나와요. 왜 그런지 알면 바로 고칠 수 있어요.</p></div><div class="box"><h3>업무에서는</h3><p>두 서비스의 이용자를 합칠 때, “한 번이라도 고장 날 확률”을 구할 때 씁니다.</p></div></div>
+<p>수식을 몰라도 괜찮아요. 늘 작은 숫자로 먼저 세어 보고, 이름과 기호는 나중에 붙입니다. 막히면 그 자리에서 멈췄다가 조작판을 만져 보세요.</p>
+<div class="box"><h3 style="margin:0 0 4px;font-size:17px">⏱ 30초 복습</h3><p>1장에서 본 규칙이에요. 확률은 0보다 작을 수 없고 1보다 클 수 없어요. 계산한 값이 1을 넘으면 어딘가 두 번 센 거예요.</p></div></div></section>
+<section id="map"><div class="wrap"><h2>큰 그림 — 지금 어디쯤일까요</h2><p class="mapline">앞: <b>경우를 빠짐없이 세는 법</b> → 지금: <b>묶어서 더하고 빼는 법</b> → 다음: <b>조건을 알고 난 뒤의 확률</b></p><ol class="route-list"><li class="rp"><a href="ch01.html">1장 · 확률의 뜻</a><small>“100번 하면 몇 번 나와?”</small></li><li class="rp"><a href="ch02.html">2장 · 모든 경우 세기</a><small>“빠뜨린 경우는 없어?”</small></li><li class="rp on"><a href="ch03.html">3장 · 더하기와 빼기</a><small>“겹친 돈을 두 번 세지 않았어?”</small></li><li class="rp"><a href="ch04.html">4장 · 조건부확률</a><small>“이걸 알고 나면 뭐가 남아?”</small></li><li class="rp"><a href="ch05.html">5장 · 곱하기와 독립</a><small>“앞의 결과가 다음에 영향을 줘?”</small></li><li class="rp"><a href="ch06.html">6장 · 전확률</a><small>“두 공장 불량품을 합치면?”</small></li><li class="rp"><a href="ch07.html">7장 · 베이즈 정리</a><small>“이 불량품은 어느 공장 거야?”</small></li><li class="rp"><a href="ch08.html">8장 · 기댓값</a><small>“그래서 평균 얼마야?”</small></li><li class="rp"><a href="practice/index.html">끝 · 실전 연습장</a><small>주판봇을 이겨라</small></li></ol></div></section>
+<main id="parts"><div class="wrap"><article class="card level" id="add"><div class="ch"><h3>겹치면 한 번 뺀다</h3><span class="cmd">일상: 카페 손님 100명</span><span class="cnum">단계 1/3</span></div><div class="cbody">
+<div class="rhythm"><div class="box sit"><h4>① 이런 상황</h4><p>카페에 손님이 100명 왔어요. 커피를 산 사람 60명, 빵을 산 사람 40명, 둘 다 산 사람 25명. 뭐라도 산 사람은 몇 명일까요?</p></div><div class="box pri"><h4>② 말로 푼 원리</h4><p>60 + 40으로 더하면 둘 다 산 25명이 커피 줄에서 한 번, 빵 줄에서 또 한 번 세어져요. 그래서 <b>한 번을 빼야</b> 해요.</p></div></div>
+<div class="talk"><div class="say" data-who="robo"><img class="who" src="assets/chars/robo_e16.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">주판봇</div><p>60 더하기 40은 100. 모두가 뭔가를 샀다!</p></div></div><div class="say" data-who="sia"><img class="who" src="assets/chars/sia_e09.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">인턴 시아</div><p>빈손으로 나간 분도 계셨는데요.</p></div></div><div class="say" data-who="fly"><img class="who" src="assets/chars/fly_e08.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">초파리 연구원</div><p>둘 다 산 사람 머리를 두 번 셌잖아. 머리가 두 개인 손님이야?</p></div></div><div class="say" data-who="robo"><img class="who" src="assets/chars/robo_e04.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">주판봇</div><p>영수증이 겹쳤다! 25명은 한 번 빼야 장부가 맞아.</p></div></div></div><div class="wg" data-w="dots" data-o="{&quot;A&quot;: 60, &quot;B&quot;: 40, &quot;AB&quot;: 25, &quot;a&quot;: &quot;커피&quot;, &quot;b&quot;: &quot;빵&quot;, &quot;mode&quot;: &quot;add&quot;}"><div class="wt">🧮 겹치는 손님을 늘리고 줄여 보기 <small>동그라미 하나가 손님 한 명</small></div><div class="wb"><p>이 자리는 직접 움직여 보는 조작판이에요. 스크립트를 켜면 나타나요.</p></div></div>
+<div class="two"><div class="why"><h4>왜 이 방법을 쓰나</h4><ol><li>두 무리를 합쳐 몇 명인지 알고 싶어요.</li><li>그냥 더하면 양쪽에 다 있는 사람이 두 번 들어가요.</li><li>그래서 두 번 센 만큼을 한 번 덜어 내요.</li></ol><p class="easy">쉽게 말하면, 겹친 영수증은 한 장만 남겨요.</p></div>
+<div class="mathbox"><h4>수식을 어려워하는 하루가 대신 물어봅니다</h4><div class="talk"><div class="say" data-who="asst"><img class="who" src="assets/chars/asst_e04.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">조수 하루</div><p>∪랑 ∩는 컵이에요, 우산이에요?</p></div></div></div><p><b>학교 수학으로 보면:</b> 합집합과 교집합</p><div class="tblwrap"><table><tr><th>기호</th><th>읽기</th><th>뜻</th></tr><tr><td><b>A ∪ B</b></td><td>에이 합집합 비</td><td>A이거나 B (둘 다여도 됨). 컵처럼 다 담는다</td></tr><tr><td><b>A ∩ B</b></td><td>에이 교집합 비</td><td>A이면서 B. 겹친 부분만</td></tr></table></div><p><b>숫자로 한 번 해 보기</b></p><div class="calc">P(A∪B) = P(A) + P(B) − P(A∩B)<br>= 0.60 + 0.40 − 0.25 = 0.75</div><div class="talk"><div class="say" data-who="asst"><img class="who" src="assets/chars/asst_e19.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">조수 하루</div><p>∪는 다 담는 컵! 이렇게 외우면 안 헷갈리겠어요.</p></div></div></div></div></div>
+<div class="meanline"><b>이 숫자의 뜻:</b> 손님 100명 중 75명이 뭐라도 샀고, 25명은 빈손으로 나갔어요.</div><div class="limit"><b>여기까지로는 부족한 점:</b> 겹치는 사람 수를 모르면 뺄 수가 없어요. 그런데 아예 겹칠 수 없는 일이라면요?</div>
+<section class="show" data-who="asst" data-name="하루" style="padding:0" aria-label="하루의 퀴즈"><div class="sh"><img src="assets/chars/asst_e09.webp" alt="조수 하루" loading="lazy"><div><b>주판봇의 퀴즈 — 하루 차례</b><span>여러분이 답을 골라 주세요. 틀리면 벌칙은 하루가 대신 받아요.</span></div></div>
+<div class="sb"><p class="qt">우산꽂이를 조사했더니 파란 우산이 30%, 접는 우산이 50%, 파란색이면서 접는 우산이 10%였어요. 파랗거나 접는 우산은 몇 %일까요?</p><div class="opts"><button type="button" data-ok="0">80%</button><button type="button" data-ok="1">70%</button><button type="button" data-ok="0">90%</button></div><div class="res" aria-live="polite" hidden><div class="r-ok"><div class="talk"><div class="say" data-who="asst"><img class="who" src="assets/chars/asst_e01.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">조수 하루</div><p>30 더하기 50 빼기 10! 겹친 우산은 한 번만 세요.</p></div></div><div class="say" data-who="fly"><img class="who" src="assets/chars/fly_e01.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">초파리 연구원</div><p>비 오는 날 우산 없는 것보단 낫지. 정답이야.</p></div></div></div></div><div class="r-no" hidden><div class="talk"><div class="say" data-who="asst"><img class="who" src="assets/chars/asst_e24.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">조수 하루</div><p>겹친 우산을 빼먹었어요…</p></div></div><div class="say" data-who="robo"><img class="who" src="assets/chars/robo_e06.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">주판봇</div><p>삐빅! 오답. 하루, 돌림판!</p></div></div></div></div><div class="exp"><b>풀이</b> 30 + 50 − 10 = 70%예요. 그냥 더한 80%에는 ‘파란 접는 우산’이 두 번 들어 있어요.</div></div>
+<div class="pen " hidden><div class="pt"><div class="wheel" aria-hidden="true"><div class="w"><b style="transform:rotate(60deg) translateY(-44px)">X1</b><b style="transform:rotate(180deg) translateY(-44px)">X2</b><b style="transform:rotate(300deg) translateY(-44px)">X3</b></div></div><div><p class="pw"></p><button type="button" class="bt primary spin">🎡 돌림판 돌리기</button></div></div><div class="pbody" aria-live="polite"></div></div></div></section></div></article><div class="booth"><h4>🎙 중계석 — 멀리서 지켜보는 두 사람</h4><div class="talk"><div class="say" data-who="doc"><img class="who" src="assets/chars/doc_e20.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">박사</div><p>115%라고 할 때 하마터면 달려 내려갈 뻔했습니다.</p></div></div><div class="say" data-who="art"><img class="who" src="assets/chars/art_e01.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">작화선생</div><p>말리길 잘했군요. 초파리가 대신 해 주었으니까요.</p></div></div></div></div><article class="card level" id="exclusive"><div class="ch"><h3>겹칠 수 없으면 그냥 더한다</h3><span class="cmd">일상: 1등과 2등</span><span class="cnum">단계 2/3</span></div><div class="cbody">
+<div class="rhythm"><div class="box sit"><h4>① 이런 상황</h4><p>경품 한 장으로 1등(5%)과 2등(15%)을 동시에 받을 수는 없어요. 뭐라도 받을 확률은 얼마일까요?</p></div><div class="box pri"><h4>② 말로 푼 원리</h4><p>함께 일어날 수 없으면 겹치는 부분이 0이에요. 뺄 것이 없으니 <b>그냥 더하면</b> 돼요. 또 전체는 1이니, 꽝은 1에서 빼면 나와요.</p></div></div>
+<div class="talk"><div class="say" data-who="moa"><img class="who" src="assets/chars/moa_e19.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">인턴 모아</div><p>5% 더하기 15%면 20%! 케이크 교환권도 있어요?</p></div></div><div class="say" data-who="robo"><img class="who" src="assets/chars/robo_e20.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">주판봇</div><p>있긴 한데 재고가…</p></div></div><div class="say" data-who="fly"><img class="who" src="assets/chars/fly_e07.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">초파리 연구원</div><p>아까는 빼라더니 이번엔 안 빼? 규칙이 바뀐 거야?</p></div></div><div class="say" data-who="asst"><img class="who" src="assets/chars/asst_e10.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">조수 하루</div><p>같은 규칙이에요. 뺄 값이 0일 뿐이에요.</p></div></div></div><div class="wg" data-w="dots" data-o="{&quot;A&quot;: 5, &quot;B&quot;: 15, &quot;AB&quot;: 0, &quot;a&quot;: &quot;1등&quot;, &quot;b&quot;: &quot;2등&quot;, &quot;mode&quot;: &quot;add&quot;}"><div class="wt">🧮 겹침을 0으로 만들어 보기 <small>‘둘 다’가 0이면 그냥 더한 값과 같아져요</small></div><div class="wb"><p>이 자리는 직접 움직여 보는 조작판이에요. 스크립트를 켜면 나타나요.</p></div></div>
+<div class="two"><div class="why"><h4>왜 이 방법을 쓰나</h4><ol><li>모든 경우마다 겹친 것을 따지는 건 번거로워요.</li><li>그런데 한 장으로 두 등수를 받는 일은 아예 없어요.</li><li>겹침이 0임을 확인했다면 바로 더해도 돼요.</li></ol><p class="easy">쉽게 말하면, 겹칠 수 없는 것끼리는 안심하고 더해요.</p></div>
+<div class="mathbox"><h4>수식을 어려워하는 하루가 대신 물어봅니다</h4><div class="talk"><div class="say" data-who="asst"><img class="who" src="assets/chars/asst_e04.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">조수 하루</div><p>A′ 의 작은 표시는 먼지예요?</p></div></div></div><p><b>학교 수학으로 보면:</b> 여사건</p><div class="tblwrap"><table><tr><th>기호</th><th>읽기</th><th>뜻</th></tr><tr><td><b>A′</b></td><td>에이 프라임</td><td>A가 일어나지 않는 일 (A의 여사건)</td></tr><tr><td><b>∅</b></td><td>공집합</td><td>해당하는 경우가 하나도 없음</td></tr></table></div><p><b>숫자로 한 번 해 보기</b></p><div class="calc">P(1등 또는 2등) = 0.05 + 0.15 = 0.20<br>P(꽝) = 1 − 0.20 = 0.80</div><div class="talk"><div class="say" data-who="asst"><img class="who" src="assets/chars/asst_e19.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">조수 하루</div><p>먼지가 아니라 ‘아닌 쪽’이라는 표시네요. 1에서 빼면 되고요!</p></div></div></div></div></div>
+<div class="meanline"><b>이 숫자의 뜻:</b> 100장 중 20장쯤은 뭐라도 받고, 80장쯤은 꽝이에요.</div><div class="limit"><b>여기까지로는 부족한 점:</b> 한 번 뽑을 때는 쉬웠어요. 그런데 여러 번 뽑아서 ‘적어도 한 번’ 당첨될 확률은 더하기로 풀리지 않아요.</div>
+<section class="show" data-who="moa" data-name="모아" style="padding:0" aria-label="모아의 퀴즈"><div class="sh"><img src="assets/chars/moa_e09.webp" alt="인턴 모아" loading="lazy"><div><b>주판봇의 퀴즈 — 모아 차례</b><span>여러분이 답을 골라 주세요. 틀리면 벌칙은 모아가 대신 받아요.</span></div></div>
+<div class="sb"><p class="qt">주사위를 한 번 던져 <b>짝수이거나 3 이상</b>일 확률은? (짝수 3/6, 3 이상 4/6)</p><div class="opts"><button type="button" data-ok="0">7/6</button><button type="button" data-ok="0">1/2</button><button type="button" data-ok="1">5/6</button></div><div class="res" aria-live="polite" hidden><div class="r-ok"><div class="talk"><div class="say" data-who="moa"><img class="who" src="assets/chars/moa_e01.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">인턴 모아</div><p>2, 3, 4, 5, 6! 1만 빼고 다 돼요. 다섯 개요!</p></div></div><div class="say" data-who="fly"><img class="who" src="assets/chars/fly_e01.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">초파리 연구원</div><p>7/6이라고 했으면 “1보다 큰데?” 하려고 준비 중이었는데.</p></div></div></div></div><div class="r-no" hidden><div class="talk"><div class="say" data-who="moa"><img class="who" src="assets/chars/moa_e24.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">인턴 모아</div><p>그냥 더했더니 1을 넘어 버렸어요…</p></div></div><div class="say" data-who="robo"><img class="who" src="assets/chars/robo_e06.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">주판봇</div><p>삐빅! 오답. 모아, 돌림판!</p></div></div></div></div><div class="exp"><b>풀이</b> 짝수 {2, 4, 6}과 3 이상 {3, 4, 5, 6}은 4와 6이 겹쳐요. 3/6 + 4/6 − 2/6 = 5/6이에요. 1보다 큰 답은 늘 잘못 센 신호예요.</div></div>
+<div class="pen " hidden><div class="pt"><div class="wheel" aria-hidden="true"><div class="w"><b style="transform:rotate(60deg) translateY(-44px)">X1</b><b style="transform:rotate(180deg) translateY(-44px)">X2</b><b style="transform:rotate(300deg) translateY(-44px)">X3</b></div></div><div><p class="pw"></p><button type="button" class="bt primary spin">🎡 돌림판 돌리기</button></div></div><div class="pbody" aria-live="polite"></div></div></div></section></div></article><article class="card level" id="atleast"><div class="ch"><h3>‘적어도 한 번’은 거꾸로</h3><span class="cmd">일상: 쿠폰 다섯 장</span><span class="cnum">단계 3/3</span></div><div class="cbody">
+<div class="rhythm"><div class="box sit"><h4>① 이런 상황</h4><p>한 장에 10% 당첨되는 쿠폰이 다섯 장 있어요. 적어도 한 장은 당첨될 확률이 50%일까요?</p></div><div class="box pri"><h4>② 말로 푼 원리</h4><p>한 장 당첨, 두 장 당첨… 다 세려면 끝이 없어요. 반대쪽은 하나뿐이에요. <b>전부 꽝</b>일 확률을 구해 1에서 빼면 돼요.</p></div></div>
+<div class="talk"><div class="say" data-who="robo"><img class="who" src="assets/chars/robo_e01.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">주판봇</div><p>10%가 다섯 장. 50%!</p></div></div><div class="say" data-who="fly"><img class="who" src="assets/chars/fly_e08.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">초파리 연구원</div><p>그럼 열한 장이면 110%네. 당첨이 넘쳐서 옆집도 주겠다.</p></div></div><div class="say" data-who="sia"><img class="who" src="assets/chars/sia_e09.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">인턴 시아</div><p>전부 꽝일 확률을 먼저 구하면… 0.9를 다섯 번 곱해요.</p></div></div><div class="say" data-who="doc"><img class="who" src="assets/chars/doc_e10.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">박사</div><p>앞의 쿠폰이 뒤의 쿠폰에 영향을 주지 않는다면 그렇게 곱할 수 있어요. 자세한 이유는 5장에서 볼게요.</p></div></div></div><div class="wg" data-w="least" data-o="{&quot;p&quot;: 10, &quot;n&quot;: 5}"><div class="wt">🧮 쿠폰을 몇 장 모으면 될까? <small>당첨 확률과 장수를 바꿔 보세요</small></div><div class="wb"><p>이 자리는 직접 움직여 보는 조작판이에요. 스크립트를 켜면 나타나요.</p></div></div>
+<div class="two"><div class="why"><h4>왜 이 방법을 쓰나</h4><ol><li>‘적어도 한 번’에는 너무 많은 경우가 들어 있어요.</li><li>그냥 횟수만큼 더하면 두 번 당첨된 경우를 여러 번 세게 돼요.</li><li>그래서 하나뿐인 반대쪽 ‘모두 꽝’을 구하고 1에서 빼요.</li></ol><p class="easy">쉽게 말하면, 복잡한 앞면 대신 간단한 뒷면을 세는 거예요.</p></div>
+<div class="mathbox"><h4>수식을 어려워하는 하루가 대신 물어봅니다</h4><div class="talk"><div class="say" data-who="asst"><img class="who" src="assets/chars/asst_e04.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">조수 하루</div><p>0.9에 작은 5가 올라가 있어요. 어떻게 읽어요?</p></div></div></div><p><b>학교 수학으로 보면:</b> 거듭제곱</p><div class="tblwrap"><table><tr><th>기호</th><th>읽기</th><th>뜻</th></tr><tr><td><b>0.9⁵</b></td><td>영점구의 다섯제곱</td><td>0.9를 다섯 번 곱한 값</td></tr><tr><td><b>1 − 0.9⁵</b></td><td colspan=2>전부 꽝이 아닐 확률</td></tr></table></div><p><b>숫자로 한 번 해 보기</b></p><div class="calc">0.9 × 0.9 × 0.9 × 0.9 × 0.9 = 0.590<br>1 − 0.590 = 0.410</div><div class="talk"><div class="say" data-who="asst"><img class="who" src="assets/chars/asst_e19.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">조수 하루</div><p>반대쪽을 세면 곱하기 한 줄로 끝나네요!</p></div></div></div></div></div>
+<div class="meanline"><b>이 숫자의 뜻:</b> 다섯 장을 모아도 적어도 한 장 당첨될 확률은 약 41%예요. 열 번 중 여섯 번은 전부 꽝이에요.</div><div class="limit"><b>여기까지로는 부족한 점:</b> 지금까지는 아무 정보 없이 확률을 구했어요. 그런데 “손님이 회원이래” 같은 말을 들으면 확률이 달라지지 않을까요?</div>
+<section class="show" data-who="sia" data-name="시아" style="padding:0" aria-label="시아의 퀴즈"><div class="sh"><img src="assets/chars/sia_e09.webp" alt="인턴 시아" loading="lazy"><div><b>주판봇의 퀴즈 — 시아 차례</b><span>여러분이 답을 골라 주세요. 틀리면 벌칙은 시아가 대신 받아요.</span></div></div>
+<div class="sb"><p class="qt">주사위를 두 번 던져 6이 <b>적어도 한 번</b> 나올 확률은?</p><div class="opts"><button type="button" data-ok="1">11/36</button><button type="button" data-ok="0">12/36 (1/6 + 1/6)</button><button type="button" data-ok="0">1/36 (1/6 × 1/6)</button></div><div class="res" aria-live="polite" hidden><div class="r-ok"><div class="talk"><div class="say" data-who="sia"><img class="who" src="assets/chars/sia_e01.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">인턴 시아</div><p>둘 다 6이 아닐 확률이 25/36. 1에서 빼면 11/36이에요.</p></div></div><div class="say" data-who="fly"><img class="who" src="assets/chars/fly_e01.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">초파리 연구원</div><p>시아, 하품하다가도 맞히네.</p></div></div></div></div><div class="r-no" hidden><div class="talk"><div class="say" data-who="sia"><img class="who" src="assets/chars/sia_e24.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">인턴 시아</div><p>둘 다 6인 경우를 두 번 셌네요…</p></div></div><div class="say" data-who="robo"><img class="who" src="assets/chars/robo_e06.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">주판봇</div><p>삐빅! 오답. 시아, 돌림판!</p></div></div></div></div><div class="exp"><b>풀이</b> 6이 한 번도 안 나올 확률은 5/6 × 5/6 = 25/36이에요. 1 − 25/36 = 11/36이에요. 12/36에는 ‘둘 다 6’이 두 번 들어 있어요.</div></div>
+<div class="pen " hidden><div class="pt"><div class="wheel" aria-hidden="true"><div class="w"><b style="transform:rotate(60deg) translateY(-44px)">X1</b><b style="transform:rotate(180deg) translateY(-44px)">X2</b><b style="transform:rotate(300deg) translateY(-44px)">X3</b></div></div><div><p class="pw"></p><button type="button" class="bt primary spin">🎡 돌림판 돌리기</button></div></div><div class="pbody" aria-live="polite"></div></div></div></section></div></article>
+<section class="duel" id="duel" data-win="fly"><h3>⚔ 대결 — 열 번이면 반드시?</h3><p>당첨 확률이 10%인 뽑기를 <b>열 번</b> 하면 한 번은 꼭 당첨될까요?</p><div class="vs"><div style="--cc:var(--c-fly)"><img class="i-fly" src="assets/chars/fly_e08.webp" alt="" loading="lazy"><div><b>초파리 연구원</b>“열 번 다 꽝인 사람, 꽤 많을걸?”</div></div><div style="--cc:var(--c-robo)"><img class="i-robo" src="assets/chars/robo_e16.webp" alt="" loading="lazy"><div><b>주판봇</b>“10% × 10번 = 100%. 반드시 당첨!”</div></div></div>
+<p><b>먼저 맞혀 보세요.</b> 누구 말이 맞을까요?</p><div class="btns" style="margin-top:0"><button type="button" class="bt bet" data-w="fly" aria-pressed="false">초파리 편</button><button type="button" class="bt bet" data-w="robo" aria-pressed="false">주판봇 편</button></div>
+<div class="dres" aria-live="polite" hidden><p><b class="dbet"></b></p><div class="wnums"><div><b>0.9를 10번 곱함</b><span>열 번 모두 꽝일 확률</span></div><div class=hit><b>약 34.9%</b><span>전부 꽝</span></div><div><b>약 65.1%</b><span>적어도 한 번 당첨</span></div></div><div class="talk"><div class="say" data-who="asst"><img class="who" src="assets/chars/asst_e07.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">조수 하루</div><p>열 번 모두 꽝일 확률이 약 34.9%예요. 세 명 중 한 명은 빈손이에요.</p></div></div><div class="say" data-who="doc"><img class="who" src="assets/chars/doc_e10.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">박사</div><p>확률은 횟수만큼 더해지지 않는다. 초파리 승.</p></div></div><div class="say" data-who="robo"><img class="who" src="assets/chars/robo_e21.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">주판봇</div><p>내 100%가… 34.9%나 새고 있었어!</p></div></div><div class="say" data-who="fly"><img class="who" src="assets/chars/fly_e08.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">초파리 연구원</div><p>울지 마. 주판에 녹슬어.</p></div></div></div></div></section>
+
+<section class="aisec" id="ai"><h3>🔍 AI가 낸 답, 그대로 믿어도 될까?</h3><p><b>질문</b> 토요일에 비 올 확률이 50%, 일요일도 50%예요. 주말에 비를 만날 확률은?</p><p class="aia"><b>AI의 답</b> 50% + 50% = 100%입니다. 주말에는 반드시 비가 옵니다.</p><p>어디가 이상한지 먼저 찾아보세요. 바로 안 보여도 괜찮아요.</p><button type="button" class="bt primary">이상한 곳 확인하기</button><div class="find" hidden><div class="meanline">이틀 모두 비가 오는 경우를 두 번 셌어요. 두 날의 날씨가 서로 영향을 주지 않는다고 보면 1 − 0.5 × 0.5 = 75%예요. 실제 날씨는 이어지는 경향이 있어서 75%와도 다를 수 있어요.</div><div class="talk"><div class="say" data-who="moa"><img class="who" src="assets/chars/moa_e12.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">인턴 모아</div><p>그래도 우산은 챙길래요!</p></div></div><div class="say" data-who="fly"><img class="who" src="assets/chars/fly_e10.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">초파리 연구원</div><p>그건 확률이랑 상관없이 좋은 생각이야.</p></div></div></div><p><b>확인하는 질문</b></p><ol><li>더한 값이 100%를 넘거나 딱 100%가 되지 않나요?</li><li>두 일이 함께 일어날 수 있나요?</li><li>‘적어도 한 번’이라면 반대쪽부터 구해 봤나요?</li></ol></div></section>
+<section class="onep" id="onepage"><h3>✏️ 작화선생의 한 장 정리</h3><div class="o3"><div><b>60 + 40 − 25</b><span>겹치면 한 번 뺀다</span></div><div><b>5 + 15</b><span>겹칠 수 없으면 그냥 더한다</span></div><div><b>1 − 전부 꽝</b><span>‘적어도 한 번’은 거꾸로</span></div></div><div class="talk"><div class="say" data-who="art"><img class="who" src="assets/chars/art_e07.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">작화선생</div><p>초록색으로 겹친 곳만 기억하시면 됩니다. 그곳은 한 번만 칠합니다.</p></div></div><div class="say" data-who="doc"><img class="who" src="assets/chars/doc_e08.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">박사</div><p>답이 1을 넘으면 계산이 말을 걸고 있는 거예요. “어딘가 두 번 셌어요” 하고요.</p></div></div><div class="say" data-who="robo"><img class="who" src="assets/chars/robo_e14.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">주판봇</div><p>115%짜리 매출 보고서는… 조용히 고쳐 둘게.</p></div></div><div class="say" data-who="fly"><img class="who" src="assets/chars/fly_e01.webp" alt="" aria-hidden="true" width="64" height="64" loading="lazy"><div class="bub"><div class="name">초파리 연구원</div><p>유령 손님들 안녕.</p></div></div></div><div class="links2"><a href="ch02.html"><small>앞 장</small>← 2장 · 모든 경우 세기</a><a href="ch04.html"><small>다음 장</small>4장 · 조건부확률 →</a></div></section>
+</div></main>
+<section class="kgx kgx-sec" id="kg"><div class="kgx-wrap"><h2>지식 색인 — 이 페이지에서 찾아보기</h2><p class="kgx-sub">이 페이지의 개념을 모았어요. 항목을 누르면 뜻과 이웃 개념이 나오고, 설명한 자리로 돌아갈 수 있어요.</p><div id="kg-mount"></div></div></section>
+<section class="kgx kgx-sec" id="export"><div class="kgx-wrap"><h2>온톨로지·서지 꾸러미 — 이 페이지의 지식을 가져가기</h2><p class="kgx-sub">지식 색인과 서지 정보를 파일로 내려받아요. 연구 정리나 여러 페이지를 합칠 때 씁니다.</p><div id="export-mount"></div></div></section>
+<script type="application/json" id="kg-raw">{"version": "1.0", "page": "ch03.html", "nodes": [{"id": "lab:term/addition-rule", "type": "Term", "label": {"ko": "확률의 덧셈 법칙", "en": "Addition rule"}, "page": "ch03.html", "anchor": "#add", "level": 2, "status": "known", "confidence": "high", "coverage": "explained", "domain": ["stats", "math"], "match": [], "definition": {"ko": "P(A∪B) = P(A) + P(B) − P(A∩B). 겹친 부분을 한 번 뺀다."}}, {"id": "lab:term/mutually-exclusive", "type": "Term", "label": {"ko": "배반사건", "en": "Mutually exclusive events"}, "page": "ch03.html", "anchor": "#exclusive", "level": 2, "status": "known", "confidence": "high", "coverage": "explained", "domain": ["stats", "math"], "match": [], "definition": {"ko": "함께 일어날 수 없는 두 사건. 겹침이 0이라 그냥 더할 수 있다."}}, {"id": "lab:term/complement", "type": "Term", "label": {"ko": "여사건", "en": "Complement"}, "page": "ch03.html", "anchor": "#exclusive", "level": 2, "status": "known", "confidence": "high", "coverage": "explained", "domain": ["stats", "math"], "match": [], "definition": {"ko": "어떤 사건이 일어나지 않는 것. 확률은 1에서 뺀 값."}}, {"id": "lab:method/at-least-one", "type": "Method", "label": {"ko": "적어도 하나의 확률", "en": "At least one"}, "page": "ch03.html", "anchor": "#atleast", "level": 2, "status": "known", "confidence": "high", "coverage": "explained", "domain": ["stats", "math"], "match": [], "definition": {"ko": "모두 일어나지 않을 확률을 1에서 빼서 구한다. 서로 영향이 없으면 1 − (1 − p)ⁿ."}}, {"id": "lab:topic/probability-statistics", "type": "Topic", "label": {"ko": "확률·통계", "en": "Probability and statistics"}, "page": "ch03.html", "anchor": "#kg", "level": 1, "status": "known", "confidence": "high", "domain": ["stats"]}], "edges": [{"s": "lab:term/mutually-exclusive", "p": "lab:relatedTo", "o": "lab:term/addition-rule", "anchor": "#kg", "confidence": "high"}, {"s": "lab:method/at-least-one", "p": "lab:requires", "o": "lab:term/complement", "anchor": "#kg", "confidence": "high"}, {"s": "lab:term/addition-rule", "p": "lab:broader", "o": "lab:topic/probability-statistics", "anchor": "#add", "confidence": "high"}, {"s": "lab:term/mutually-exclusive", "p": "lab:broader", "o": "lab:topic/probability-statistics", "anchor": "#exclusive", "confidence": "high"}, {"s": "lab:term/complement", "p": "lab:broader", "o": "lab:topic/probability-statistics", "anchor": "#exclusive", "confidence": "high"}, {"s": "lab:method/at-least-one", "p": "lab:broader", "o": "lab:topic/probability-statistics", "anchor": "#atleast", "confidence": "high"}]}</script>
+<script type="application/json" id="refs-csl">[{"id": "class12-probability-cards", "type": "graphic", "title": "Class 12 Mathematics — Chapter 13 Probability (학습 카드)", "note": "개념 순서만 참고. 만든 이와 게시일은 확인하지 못함", "lab": {"verified": {"title": true, "author": false}}}]</script>
+<script type="application/json" id="page-meta">{"title": "3장 · 더하기와 빼기 — 겹친 돈을 두 번 세지 않았어?", "number": "03", "series": "주판봇의 확률 장부", "date": "2026-12-23", "version": "1.0", "creator": [{"name": "안상선", "role": "author"}], "contributor": [], "about": ["lab:term/addition-rule", "lab:term/mutually-exclusive", "lab:term/complement", "lab:method/at-least-one"], "basedOn": [], "educationalLevel": "입문", "license": "", "url": "https://adminmrobo.github.io/basic_statistics_lab/ch03.html", "registry": "KG_00_registry 0.3", "seeAlso": "", "suggestedCitation": "안상선 (2026). 3장 · 더하기와 빼기 — 겹친 돈을 두 번 세지 않았어?. 주판봇의 확률 장부."}</script>
+<footer><div class="wrap">
+<p>글 · 안상선 (<a href="https://adminmrobo.github.io/who_am_i/who_am_i.html">https://adminmrobo.github.io/who_am_i/who_am_i.html</a>) · (주)M-Robo 대표</p>
+<p>개념을 놓는 순서는 확률 학습용 카드 그림(인도 12학년 수학 확률 단원)을 참고했고, 설명·문제·숫자·그림은 새로 만들었습니다. 가게·공장·지폐 숫자는 모두 연습용 예시값이에요.</p>
+<p>경품과 가격 이야기는 계산을 돕는 장치예요. 주판봇의 대사는 캐릭터 연출이며 투자·경영·구매 권유가 아닙니다. 캐릭터 이름·설정·그림 © 안상선.</p>
+</div></footer>
+<script type="application/json" id="pen-data">{"x1": {"t": "10% 쿠폰 20장 긁기", "d": "당첨이 몇 장인지 세세요.", "b": "🎫 20장 긁기", "p": 0.1, "w": "당첨됐어요", "e": "20장이면 평균 2장이지만, 한 장도 없을 때도 약 12%나 돼요."}, "x2": {"t": "겹친 손님 그리기", "d": "커피 60명, 빵 40명, 둘 다 25명을 점 100개로 그리세요.", "h": "<div class=\"dots\"><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"a\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"ab\"><\/i><i class=\"b\"><\/i><i class=\"b\"><\/i><i class=\"b\"><\/i><i class=\"b\"><\/i><i class=\"b\"><\/i><i class=\"b\"><\/i><i class=\"b\"><\/i><i class=\"b\"><\/i><i class=\"b\"><\/i><i class=\"b\"><\/i><i class=\"b\"><\/i><i class=\"b\"><\/i><i class=\"b\"><\/i><i class=\"b\"><\/i><i class=\"b\"><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><i><\/i><\/div>", "e": "파랑 35, 초록 25, 노랑 15. 색칠한 점은 모두 75개예요."}, "x3": {"t": "초파리에게 한 문장으로 설명하기", "d": "빈 곳에 들어갈 말을 고르세요.", "s": "‘적어도 한 번’은 ( )일 확률을 1에서 빼면 돼.", "o": ["딱 한 번", "전부 당첨", "한 번도 아닐"], "a": 2, "e": "반대쪽이 하나뿐이라 계산이 쉬워져요."}}</script>
+<script>
+(function(){
+"use strict";
+var $=function(s,r){return (r||document).querySelector(s)},$$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var PRE=document.body.dataset.pre||"";
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+var R=rng(20261223);
+function pc(x,d){return (x*100).toFixed(d==null?1:d).replace(/\.0+$/,"")+"%"}
+function won(x){return Math.round(x).toLocaleString("ko-KR")+"원"}
+function gcd(a,b){return b?gcd(b,a%b):a}
+function fr(a,b){if(!b)return "계산할 수 없음";var g=gcd(a,b)||1;return a+"/"+b+(g>1&&a?" = "+a/g+"/"+b/g:"")}
+function num(b,s,c){return '<div'+(c?' class="hit"':'')+'><b>'+b+'</b><span>'+s+'</span></div>'}
+function rep(n,f){var s="";for(var i=0;i<n;i++)s+=f(i);return s}
+function sl(k,name,min,max,step,v,u){return '<label><span>'+name+'</span><input type="range" data-k="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'" aria-label="'+name+'"><b data-v="'+k+'" data-u="'+(u||"")+'">'+v+(u||"")+'</b></label>'}
+function btn(k,v,t,on){return '<button type="button" class="bt" data-b="'+k+'" data-val="'+v+'"'+(on==null?'':' aria-pressed="'+!!on+'"')+'>'+t+'</button>'}
+/* 조작판 공통: 상태 s, 그리기 draw */
+function make(el,html,s,draw,on){
+  var b=$(".wb",el);b.innerHTML=html+'<div class="wo" aria-live="polite"></div>';
+  var o=$(".wo",b);el._s=s;
+  function go(){$$("[data-v]",b).forEach(function(x){x.textContent=s[x.dataset.v]+x.dataset.u});$$("[data-b]",b).forEach(function(x){if(x.hasAttribute("aria-pressed"))x.setAttribute("aria-pressed",String(s[x.dataset.b])===x.dataset.val)});o.innerHTML=draw(s);el.dispatchEvent(new CustomEvent("st",{detail:s,bubbles:true}))}
+  b.addEventListener("input",function(e){var k=e.target.dataset.k;if(!k)return;s[k]=+e.target.value;s.touched=1;if(on)on(k,s[k],s);$$("input[data-k]",b).forEach(function(i){if(+i.value!==s[i.dataset.k])i.value=s[i.dataset.k]});go()});
+  b.addEventListener("click",function(e){var t=e.target.closest("[data-b]");if(!t||!b.contains(t))return;var k=t.dataset.b,v=t.dataset.val;s.touched=1;if(t.hasAttribute("aria-pressed"))s[k]=isNaN(+v)?v:+v;if(on)on(k,v,s);go()});
+  el._go=go;go();
+}
+/* 비율이 변하는 그래프: pts=[[횟수,값]] */
+function chart(pts,target,ymax,fmt,name){
+  var W=640,H=230,L=64,B=34,T=14,Rr=16,max=Math.max(10,pts.length?pts[pts.length-1][0]:10),lx=function(n){return L+(W-L-Rr)*Math.log(Math.max(1,n))/Math.log(max)},ly=function(v){return T+(H-T-B)*(1-Math.min(v,ymax)/ymax)};
+  var g="";[0,.5,1].forEach(function(f){var y=T+(H-T-B)*(1-f);g+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" stroke="#e3e8ee"/><text x="'+(L-8)+'" y="'+(y+5)+'" font-size="14" text-anchor="end">'+fmt(ymax*f)+'</text>'});
+  for(var n=1;n<=max;n*=10)g+='<text x="'+lx(n)+'" y="'+(H-10)+'" font-size="14" text-anchor="'+(n>=max?"end":"middle")+'">'+n.toLocaleString()+'번</text>';
+  g+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+ly(target)+'" y2="'+ly(target)+'" stroke="#c9302c" stroke-width="2" stroke-dasharray="7 5"/>';
+  if(pts.length)g+='<polyline fill="none" stroke="#13733a" stroke-width="2.5" points="'+pts.map(function(p){return lx(p[0]).toFixed(1)+","+ly(p[1]).toFixed(1)}).join(" ")+'"/><circle cx="'+lx(pts[pts.length-1][0])+'" cy="'+ly(pts[pts.length-1][1])+'" r="5" fill="#13733a"/>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+name+'">'+g+'</svg><div class="lg"><span style="color:#c9302c">- - 계산한 값</span><span style="color:#13733a">— 해 본 결과</span></div>';
+}
+function dotsHtml(cls){return '<div class="dots" aria-hidden="true">'+cls.map(function(c){return '<i class="'+c+'"></i>'}).join("")+'</div>'}
+function coin(h){return '<span class="cn'+(h?"":" t")+'">'+(h?"앞":"뒤")+'</span>'}
+function die(n,k){var P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n];return '<button type="button" class="die" data-b="'+k+'" data-n="'+n+'" data-val="'+n+'" aria-label="주사위 눈 '+n+'">'+rep(9,function(i){return '<i'+(P.indexOf(i)>=0?' class="p"':'')+'></i>'})+'</button>'}
+var W={
+share:function(el,o){make(el,'<div class="wrow">'+sl("k","당첨 공의 수",0,10,1,o.k,"개")+'</div>',{k:o.k},function(s){
+  return '<div class="balls" aria-hidden="true">'+rep(10,function(i){return '<i class="'+(i<s.k?"y":"")+'"></i>'})+'</div><p class="lg"><span>공 10개 중 노란 공이 당첨이에요. 아래는 100번 뽑았을 때의 예상이에요.</span></p>'+dotsHtml(Array.apply(null,Array(100)).map(function(_,i){return i<s.k*10?"on":""}))+
+  '<div class="wnums">'+num(fr(s.k,10),"분수로")+num((s.k/10).toFixed(1),"소수로")+num(s.k*10+"%","퍼센트로")+num(s.k?"약 "+s.k*10+"번":"0번","100번 뽑으면",1)+'</div><div class="wout">'+(s.k===0?"확률 0 — 당첨 공이 없으니 나올 수 없어요. 확률은 이보다 작아질 수 없어요.":s.k===10?"확률 1 — 전부 당첨이라 반드시 나와요. 확률은 이보다 커질 수 없어요.":"확률은 늘 0과 1 사이에 있어요.")+'</div>'})},
+onedie:function(el,o){make(el,'<div class="wrow">'+rep(6,function(i){return die(i+1,"f")})+'</div>',{f:0,set:o.set.slice()},function(s){
+  $$(".die",el).forEach(function(d){d.setAttribute("aria-pressed","x");d.setAttribute("aria-pressed",s.set.indexOf(+d.dataset.n)>=0)});var k=s.set.length;
+  return '<div class="wnums">'+num(k+"개","내가 고른 눈")+num("6개","모든 눈")+num(fr(k,6),"확률",1)+num(pc(k/6),"퍼센트로")+'</div><div class="wout">고른 눈: '+(k?s.set.slice().sort().join(", "):"없음")+' → 여섯 눈이 똑같이 잘 나오니 <b>고른 개수 ÷ 6</b>이에요.</div>'},
+  function(k,v,s){var i=s.set.indexOf(+v);if(i>=0)s.set.splice(i,1);else s.set.push(+v)})},
+freq:function(el,o){var s={i:o.i||0,n:0,h:0,pts:[]};make(el,'<div class="wrow">'+o.items.map(function(t,i){return btn("i",i,t[0],i===s.i)}).join("")+'</div><div class="wrow">'+[1,10,100,1000].map(function(n){return btn("run",n,"+"+n.toLocaleString()+"번")}).join("")+btn("reset",1,"처음부터")+'</div>',s,function(s){var t=o.items[s.i];
+  return chart(s.pts,t[1],1,function(v){return Math.round(v*100)+"%"},"해 본 횟수에 따른 비율 그래프")+'<div class="wnums">'+num(s.n.toLocaleString()+"번","지금까지 해 본 횟수")+num(s.h.toLocaleString()+"번",t[2])+num(s.n?pc(s.h/s.n):"–","해 본 비율",1)+num(pc(t[1]),"계산한 확률")+'</div><div class="wout">'+(!s.n?"단추를 눌러 직접 해 보세요. 먼저 +1번을 몇 번 눌러 보면 비율이 크게 출렁여요.":s.n<100?"아직 횟수가 적어 비율이 크게 흔들려요. 더 눌러 볼까요?":"계산한 값과의 차이는 "+(Math.abs(s.h/s.n-t[1])*100).toFixed(1)+"%p예요. 횟수가 늘수록 대체로 줄어들어요.")+'</div>'},
+  function(k,v,s){if(k==="i"||k==="reset"){s.n=s.h=0;s.pts=[];return}for(var j=0;j<+v&&s.n<200000;j++){s.n++;if(R()<o.items[s.i][1])s.h++;if(s.n<20||s.n%Math.ceil(s.n/40)===0)s.pts.push([s.n,s.h/s.n])}s.pts.push([s.n,s.h/s.n])})},
+coins:function(el,o){make(el,'<div class="wrow">'+[1,2,3,4].map(function(n){return btn("n",n,"동전 "+n+"개",n===o.n)}).join("")+'</div><div class="wrow">'+sl("h","앞면 개수",0,o.n,1,o.h,"개")+'</div>',{n:o.n,h:o.h},function(s){
+  $("input[data-k=h]",el).max=s.n;var N=1<<s.n,c=0,x="";for(var i=0;i<N;i++){var a=[];for(var j=s.n-1;j>=0;j--)a.push(i>>j&1^1);var k=a.reduce(function(p,q){return p+q},0),y=k===s.h;c+=y;x+='<div class="'+(y?"on":"")+'">'+a.map(coin).join("")+'</div>'}
+  return '<div class="cases">'+x+'</div><div class="wnums">'+num(N+"가지","모든 경우 (2를 "+s.n+"번 곱함)")+num(c+"가지","앞면이 "+s.h+"개인 경우")+num(fr(c,N),"확률",1)+num(pc(c/N,2),"퍼센트로")+'</div>'},function(k,v,s){if(s.h>s.n)s.h=s.n})},
+two:function(el,o){make(el,'<div class="wrow">'+sl("sum","두 눈의 합",2,12,1,o.sum,"")+(o.cond?btn("c",0,"조건 없음",!o.c)+btn("c",o.cond,"첫 주사위가 "+o.cond+"일 때",o.c):"")+'</div>',{sum:o.sum,c:o.c||0},function(s){
+  var h='<span></span>'+rep(6,function(i){return '<span class="hd">'+(i+1)+'</span>'}),k=0,t=0;for(var a=1;a<7;a++){h+='<span class="hd">'+a+'</span>';for(var b=1;b<7;b++){var i=!s.c||a===s.c,y=i&&a+b===s.sum;t+=i;k+=y;h+='<span class="c'+(y?" on":i?"":" off")+'">'+(a+b)+'</span>'}}
+  return '<p class="lg" style="margin:0 0 6px"><span>왼쪽 숫자 = 첫 주사위, 위쪽 숫자 = 둘째 주사위, 안의 숫자 = 합</span></p><div class="g36">'+h+'</div><div class="wnums">'+num(t+"가지",s.c?"조건에 맞는 경우":"모든 경우 6 × 6")+num(k+"가지","합이 "+s.sum+"인 경우")+num(fr(k,t),"확률",1)+num(pc(k/t),"퍼센트로")+'</div>'})},
+line3:function(el){var A=[["sia","시아"],["moa","모아"],["asst","하루"]],PP=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];make(el,'<div class="wrow">'+btn("w",0,"시아",1)+btn("w",1,"모아",0)+btn("w",2,"하루",0)+'</div><div class="wrow">'+btn("q",0,"맨 앞",0)+btn("q",1,"가운데",1)+btn("q",2,"맨 뒤",0)+btn("q","end","앞이나 뒤 끝",0)+'</div>',{w:0,q:1},function(s){var k=0;
+  var h=PP.map(function(p){var i=p.indexOf(s.w),y=s.q==="end"?i!==1:i===s.q;k+=y;return '<div class="'+(y?"on":"")+'">'+p.map(function(x){return '<img src="'+PRE+'assets/chars/'+A[x][0]+'_e13.webp" alt="'+A[x][1]+'">'}).join("")+'</div>'}).join("");
+  return '<div class="cases">'+h+'</div><div class="wnums">'+num("6가지","모든 줄서기 3 × 2 × 1")+num(k+"가지","조건에 맞는 줄")+num(fr(k,6),"확률",1)+num(pc(k/6),"퍼센트로")+'</div>'})},
+dots:function(el,o){var s={A:o.A,B:o.B,AB:o.AB};function fix(){s.AB=Math.min(s.AB,s.A,s.B);s.AB=Math.max(s.AB,s.A+s.B-100,0)}
+  make(el,'<div class="wrow">'+sl("A",o.a,0,100,5,s.A,"명")+sl("B",o.b,0,100,5,s.B,"명")+sl("AB","둘 다",0,100,5,s.AB,"명")+'</div>',s,function(s){var c=[],u=s.A+s.B-s.AB;for(var i=0;i<100;i++)c.push(i<s.A-s.AB?"a":i<s.A?"ab":i<u?"b":"");
+  var out;if(o.mode==="indep"){var x=s.A*s.B/1e4,y=s.AB/100;out='<div class="wnums">'+num(pc(x),"두 확률을 곱하면")+num(pc(y),"실제로 둘 다")+num(s.B?pc(s.AB/s.B):"–",o.b+" 중 "+o.a+" 비율")+num(pc(s.A/100),"전체 중 "+o.a+" 비율")+'</div><div class="wout"><b class="big">'+(s.AB===0&&s.A&&s.B?"함께 일어나지 않음":Math.abs(x-y)<1e-9?"서로 영향 없음 (독립)":"서로 관련 있음")+'</b><br>'+(s.AB===0&&s.A&&s.B?"한쪽을 알면 다른 쪽은 확실히 아니에요. 그러니 '영향 없음'과는 정반대예요.":Math.abs(x-y)<1e-9?"곱한 값과 실제 값이 같아요. "+o.b+"를 골랐다는 사실을 알아도 "+o.a+"의 비율은 그대로예요.":"곱한 값과 실제 값이 달라요. 한쪽을 알면 다른 쪽의 확률이 바뀌어요.")+'</div>'}
+  else out='<div class="wnums">'+num(s.A+s.B+"명","그냥 더하면")+num("−"+s.AB+"명","두 번 센 사람")+num(u+"명","하나라도 산 사람",1)+num(100-u+"명","아무것도 안 산 사람")+'</div><div class="wout">'+s.A+" + "+s.B+" − "+s.AB+" = <b class='big'>"+u+"</b>명 → 확률 "+(u/100).toFixed(2)+(s.A+s.B>100?" <span class='bad'>그냥 더하면 "+(s.A+s.B)+"%로 100%를 넘어요!</span>":"")+'</div>';
+  return dotsHtml(c)+'<p class="lg"><span><i class="a"></i>'+o.a+'만</span><span><i class="ab"></i>둘 다</span><span><i class="b"></i>'+o.b+'만</span><span><i></i>둘 다 아님</span></p>'+out},fix)},
+least:function(el,o){make(el,'<div class="wrow">'+sl("p","한 번의 당첨 확률",5,50,5,o.p,"%")+sl("n","뽑는 횟수",1,30,1,o.n,"번")+'</div>',{p:o.p,n:o.n},function(s){var q=Math.pow(1-s.p/100,s.n);
+  return '<div class="bar"><span>적어도 한 번</span><div class="tr"><i class="ok" style="width:'+(1-q)*100+'%"></i></div><span>전부 꽝</span><div class="tr"><i class="r" style="width:'+q*100+'%"></i></div></div><div class="wnums">'+num(pc(1-s.p/100,0),"한 번 꽝일 확률")+num(pc(q),s.n+"번 모두 꽝")+num(pc(1-q),"적어도 한 번 당첨",1)+num(s.p*s.n+"%","그냥 곱하면 (틀린 값)")+'</div><div class="wout">1 − '+(1-s.p/100).toFixed(2)+'을 '+s.n+'번 곱한 값 = 1 − '+q.toFixed(4)+' = <b class="big">'+(1-q).toFixed(4)+'</b></div>'})},
+way:function(el,o){make(el,'<div class="wrow">'+btn("c","all","조건 없음",1)+btn("c","r0",o.r[0]+"만 보기",0)+btn("c","r1",o.r[1]+"만 보기",0)+btn("c","c0",o.c[0]+"만 보기",0)+'</div>',{c:"all"},function(s){var v=o.v,rt=[v[0][0]+v[0][1],v[1][0]+v[1][1]],ct=[v[0][0]+v[1][0],v[0][1]+v[1][1]],N=rt[0]+rt[1],i=function(a,b){return s.c==="all"||s.c==="r"+a||s.c==="c"+b};
+  var top,den,txt,k=[-1,-1];if(s.c==="all"){top=ct[0];den=N;txt="전체 중 "+o.c[0]}else if(s.c[0]==="r"){var r=+s.c[1];top=v[r][0];den=rt[r];k=[r,0];txt=o.r[r]+" 중 "+o.c[0]}else{top=v[0][0];den=ct[0];k=[0,0];txt=o.c[0]+" 중 "+o.r[0]}
+  function td(a,b){var on=s.c==="all"?b===0:(a===k[0]&&b===k[1]);return '<td class="'+(on?"on":i(a,b)?"":"off")+'">'+v[a][b]+'</td>'}
+  return '<div style="overflow-x:auto"><table class="tb2"><tr><th></th><th>'+o.c[0]+'</th><th>'+o.c[1]+'</th><th>합계</th></tr>'+[0,1].map(function(a){return '<tr><th>'+o.r[a]+'</th>'+td(a,0)+td(a,1)+'<td class="'+(s.c==="r"+a?"den":s.c==="all"?"":"off")+'">'+rt[a]+'</td></tr>'}).join("")+'<tr><th>합계</th><td class="'+(s.c==="c0"?"den":s.c==="all"?"on":"off")+'">'+ct[0]+'</td><td class="'+(s.c==="all"?"":"off")+'">'+ct[1]+'</td><td class="'+(s.c==="all"?"den":"off")+'">'+N+'</td></tr></table></div><div class="wout">'+txt+' = '+top+' ÷ '+den+' = <b class="big">'+pc(top/den)+'</b><br>주황 테두리가 <b>나누는 수(아래)</b>, 초록이 <b>세는 수(위)</b>예요. 조건이 바뀌면 나누는 수가 바뀌어요.</div>'})},
+boxes:function(el){make(el,'<div class="wrow">'+btn("c",0,"아무것도 모름",1)+btn("c",1,"왼쪽 상자는 케이크",0)+btn("c",2,"적어도 하나는 케이크",0)+'</div>',{c:0},function(s){var C=[[1,1],[1,0],[0,1],[0,0]],t=0,k=0;var h=C.map(function(a){var i=s.c===0||(s.c===1?a[0]:a[0]||a[1]),y=i&&a[0]&&a[1];t+=!!i;k+=!!y;return '<div class="'+(y?"on":i?"":"off")+'">'+a.map(function(x){return '<span class="bx" title="'+(x?"케이크":"빈 상자")+'">'+(x?"🍰":"📦")+'</span>'}).join("")+'</div>'}).join("");
+  return '<div class="cases">'+h+'</div><p class="lg"><span>🍰 케이크 상자 · 📦 빈 상자. 네 경우는 똑같이 잘 나와요.</span></p><div class="wnums">'+num(t+"가지","남은 경우")+num(k+"가지","둘 다 케이크")+num(fr(k,t),"둘 다 케이크일 확률",1)+num(pc(k/t),"퍼센트로")+'</div>'})},
+bag:function(el,o){make(el,'<div class="wrow">'+sl("r","빨간 공",1,9,1,o.r,"개")+sl("b","파란 공",1,9,1,o.b,"개")+'</div><div class="wrow">'+btn("back",0,"꺼내고 안 넣기",!o.back)+btn("back",1,"꺼냈다가 다시 넣기",o.back)+btn("go",1,"두 개 뽑기 1,000번 해 보기")+'</div>',{r:o.r,b:o.b,back:o.back||0,sim:null},function(s){var N=s.r+s.b,r2=s.back?s.r:s.r-1,N2=s.back?N:N-1,p=s.r/N*r2/N2;
+  return '<div class="balls" aria-hidden="true">'+rep(s.r,function(){return '<i style="background:#e58a86;border-color:#c9302c"></i>'})+rep(s.b,function(){return '<i style="background:#7ea6f0;border-color:#1e55c8"></i>'})+'</div><div class="wnums">'+num(s.r+"/"+N,"첫 공이 빨강")+num(r2+"/"+N2,"첫 공이 빨강일 때 둘째도 빨강")+num(pc(p),"둘 다 빨강 = 곱하기",1)+num(s.sim==null?"–":pc(s.sim/1000),"1,000번 해 본 비율")+'</div><div class="wout">'+s.r+"/"+N+" × "+r2+"/"+N2+" = "+fr(s.r*r2,N*N2)+'<br>'+(s.back?"다시 넣으면 둘째 확률이 그대로예요 → 서로 영향 없음":"안 넣으면 빨간 공도, 전체도 하나씩 줄어요 → 앞의 결과가 영향을 줌")+'</div>'},
+  function(k,v,s){if(k!=="go"){s.sim=null;return}var c=0;for(var i=0;i<1000;i++){var N=s.r+s.b;if(R()*N<s.r&&R()*(s.back?N:N-1)<(s.back?s.r:s.r-1))c++}s.sim=c})},
+streak:function(el){make(el,'<div class="wrow">'+[2,3,4,5].map(function(k){return btn("k",k,"앞면 "+k+"번 연속 뒤",k===3)}).join("")+btn("go",1,"동전 10,000번 던지기")+'</div>',{k:3,seq:null},function(s){if(!s.seq)return '<div class="wout">단추를 누르면 동전을 10,000번 던지고, 앞면이 '+s.k+'번 이어진 순간만 골라 <b>그다음</b>에 무엇이 나왔는지 세요.</div>';
+  var run=0,h=0,t=0;s.seq.forEach(function(x){if(run>=s.k){x?h++:t++}run=x?run+1:0});
+  return '<div class="sq" aria-hidden="true">'+s.seq.slice(0,40).map(function(x){return '<i class="'+(x?"h":"")+'"></i>'}).join("")+'</div><p class="lg"><span>처음 40번의 기록 (노랑 = 앞면, 회색 = 뒷면)</span></p><div class="wnums">'+num((h+t).toLocaleString()+"번","앞면 "+s.k+"번 연속이 나온 순간")+num(h+"번","그다음이 또 앞면")+num(t+"번","그다음이 뒷면")+num(pc(h/(h+t)),"그다음 앞면 비율",1)+'</div><div class="wout">연속으로 나온 뒤에도 대략 반반이에요. 동전은 앞의 결과를 기억하지 못해요.</div>'},
+  function(k,v,s){if(k==="go"){s.seq=[];for(var i=0;i<10000;i++)s.seq.push(R()<.5?1:0)}})},
+mix:function(el,o){var n=o.w.length,s={};o.w.forEach(function(w,i){s["w"+i]=w;s["r"+i]=o.r[i]});var T=o.total;
+  var c='<div class="wrow">'+sl("w0",o.n[0]+" 비중",0,100,5,o.w[0],"%")+(n===3?sl("w1",o.n[1]+" 비중",0,100,5,o.w[1],"%"):"")+'</div><div class="wrow">'+o.r.map(function(r,i){return sl("r"+i,o.n[i]+" "+o.bad+"률",0,o.max,o.step||1,r,"%")}).join("")+'</div>'+(o.post?'<div class="wrow">'+btn("v",0,"전체 "+o.bad+"률",!o.v)+btn("v",1,"거꾸로: 어디서 왔을까?",o.v)+'</div>':'');s.v=o.v||0;
+  make(el,c,s,function(s){if(n===3)s.w2=100-s.w0-s.w1;else s.w1=100-s.w0;var tot=0,h="",x=[];for(var i=0;i<n;i++){var q=T*s["w"+i]/100,b=q*s["r"+i]/100;x.push(b);tot+=b;h+='<span>'+o.n[i]+'</span><div class="tr"><i class="r" style="width:'+q/T*s["r"+i]+'%"></i><i class="g" style="width:'+(q/T*100-q/T*s["r"+i])+'%"></i></div><small>'+q.toLocaleString()+o.unit+' 중 '+o.bad+' '+(+b.toFixed(1)).toLocaleString()+o.unit+'</small>'}
+  s.tot=tot;s.post=x.map(function(b){return tot?b/tot:0});
+  var av=0;for(i=0;i<n;i++)av+=s["r"+i]/n;
+  var res=s.v?'<div class="bar"><span>'+o.bad+'만 모으면</span><div class="tr">'+x.map(function(b,i){return '<i class="'+["a","b","ok"][i]+'" style="width:'+(tot?b/tot*100:0)+'%"></i>'}).join("")+'</div></div><div class="wnums">'+x.map(function(b,i){return num(tot?pc(b/tot):"–",o.bad+"이 "+o.n[i]+"에서 왔을 확률",1)}).join("")+'</div><div class="wout">'+x.map(function(b){return +b.toFixed(1)}).join(" : ")+' 의 비율이에요. 전체 '+T.toLocaleString()+o.unit+'가 아니라 <b>'+o.bad+' '+(+tot.toFixed(1))+o.unit+'</b>만 놓고 나눠요.</div>':
+  '<div class="wnums">'+num((+tot.toFixed(1)).toLocaleString()+o.unit,o.bad+" 합계")+num(pc(tot/T,2),"전체 "+o.bad+"률",1)+num(pc(av/100,2),"그냥 평균 (틀리기 쉬운 값)")+'</div><div class="wout">'+x.map(function(b,i){return "("+s["w"+i]+"% × "+s["r"+i]+"%)"}).join(" + ")+' = <b class="big">'+pc(tot/T,2)+'</b></div>';
+  return '<div class="bar">'+h+'</div><p class="lg"><span><i class="r"></i>'+o.bad+'</span><span><i></i>나머지</span></p>'+res},
+  function(k,v,s){if(n===3){if(k==="w0")s.w1=Math.min(s.w1,100-s.w0);if(k==="w1")s.w0=Math.min(s.w0,100-s.w1)}})},
+screen:function(el,o){make(el,'<div class="wrow">'+sl("base","위조지폐 비율",1,50,1,o.base,"%")+sl("hit","위조에 울릴 확률",50,99,1,o.hit,"%")+sl("fa","진짜에 잘못 울릴 확률",1,30,1,o.fa,"%")+'</div><div class="wrow">'+btn("k",1,"삐 소리 1번",1)+btn("k",2,"2번 연속 울림",0)+btn("k",3,"3번 연속 울림",0)+'</div>',{base:o.base,hit:o.hit,fa:o.fa,k:1},function(s){var a=100*s.base,b=1e4-a,x=a*Math.pow(s.hit/100,s.k),y=b*Math.pow(s.fa/100,s.k),p=x/(x+y),f=function(v){return (v<10?+v.toFixed(1):Math.round(v)).toLocaleString()};s.p=p;
+  return '<div class="bar"><span>위조 '+a.toLocaleString()+'장</span><div class="tr"><i class="r" style="width:'+x/a*100+'%"></i></div><small>이 중 '+f(x)+'장이 울림</small><span>진짜 '+b.toLocaleString()+'장</span><div class="tr"><i class="b" style="width:'+y/b*100+'%"></i></div><small>이 중 '+f(y)+'장이 잘못 울림</small></div><div class="bar"><span>울린 지폐만</span><div class="tr"><i class="r" style="width:'+p*100+'%"></i><i class="b" style="width:'+(1-p)*100+'%"></i></div></div><p class="lg"><span><i class="r"></i>진짜로 위조</span><span><i class="b"></i>잘못 울린 진짜 지폐</span></p><div class="wnums">'+num(f(x+y)+"장","울린 지폐 (10,000장 중)")+num(pc(p),"울렸을 때 위조일 확률",1)+num(s.base+"%","울리기 전 위조일 확률")+'</div><div class="wout">'+f(x)+' ÷ ('+f(x)+' + '+f(y)+') = <b class="big">'+pc(p)+'</b>'+(s.k>1?"<br>여러 번 검사가 서로 영향을 주지 않는다고 보고 계산했어요.":"")+'</div>'})},
+ledger:function(el,o){var s={v1:o.v1,p1:o.p1,v2:o.v2,p2:o.p2,n:0,sum:0,pts:[],last:""};make(el,'<div class="wrow">'+sl("p1","1등 확률",0,20,1,s.p1,"%")+sl("v1","1등 경품값",1000,20000,1000,s.v1,"원")+'</div><div class="wrow">'+sl("p2","2등 확률",0,50,5,s.p2,"%")+sl("v2","2등 경품값",0,3000,500,s.v2,"원")+'</div><div class="wrow">'+[1,10,100,1000].map(function(n){return btn("run",n,"손님 +"+n.toLocaleString()+"명")}).join("")+btn("reset",1,"처음부터")+'</div>',s,function(s){var ev=(s.p1*s.v1+s.p2*s.v2)/100;s.ev=ev;var ym=Math.max(500,Math.ceil(ev*3/500)*500);
+  return chart(s.pts,ev,ym,function(v){return Math.round(v).toLocaleString()},"손님 한 명당 평균 경품값 그래프")+'<div class="wnums">'+num(s.n.toLocaleString()+"명","뽑은 손님")+num(s.last||"–","마지막 손님")+num(s.n?won(s.sum/s.n):"–","한 명당 평균 (해 본 값)")+num(won(ev),"기댓값 (계산한 값)",1)+'</div><div class="wout">'+s.p1+'% × '+won(s.v1)+' + '+s.p2+'% × '+won(s.v2)+' + 나머지 × 0원 = <b class="big">'+won(ev)+'</b></div>'},
+  function(k,v,s){if(k!=="run"){s.n=s.sum=0;s.pts=[];s.last="";return}for(var j=0;j<+v&&s.n<200000;j++){var u=R()*100,g=u<s.p1?s.v1:u<s.p1+s.p2?s.v2:0;s.last=g?won(g)+" 당첨":"꽝";s.n++;s.sum+=g;if(s.n<20||s.n%Math.ceil(s.n/40)===0)s.pts.push([s.n,s.sum/s.n])}s.pts.push([s.n,s.sum/s.n])})},
+decide:function(el,o){make(el,'<div class="wrow">'+sl("p","비 올 확률",0,100,5,o.p,"%")+'</div>',{p:o.p},function(s){var e=o.sun*(1-s.p/100)+o.rain*s.p/100;s.e=e;
+  var W=640,H=230,L=64,T=14,B=34,X=function(p){return L+(W-L-16)*p/100},Y=function(v){return T+(H-T-B)*(o.sun-v)/(o.sun-o.rain)};
+  return '<svg viewBox="0 0 640 230" role="img" aria-label="비 올 확률에 따른 평균 이익">'+[o.sun,o.safe,0,o.rain].map(function(v){return '<line x1="64" x2="624" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#e3e8ee"/><text x="56" y="'+(Y(v)+5)+'" font-size="14" text-anchor="end">'+(v?v+'만':'0')+'</text>'}).join("")+[0,25,50,75,100].map(function(p){return '<text x="'+X(p)+'" y="222" font-size="14" text-anchor="'+(p===100?"end":"middle")+'">'+p+'%</text>'}).join("")+'<line x1="64" x2="624" y1="'+Y(o.safe)+'" y2="'+Y(o.safe)+'" stroke="#1e55c8" stroke-width="3"/><line x1="64" x2="624" y1="'+Y(o.sun)+'" y2="'+Y(o.rain)+'" stroke="#a35c00" stroke-width="3"/><circle cx="'+X(s.p)+'" cy="'+Y(e)+'" r="7" fill="#a35c00"/><circle cx="'+X(s.p)+'" cy="'+Y(o.safe)+'" r="7" fill="#1e55c8"/></svg><div class="lg"><span style="color:#a35c00">— 야외 판매 평균</span><span style="color:#1e55c8">— 실내 판매</span></div><div class="wnums">'+num((+e.toFixed(1))+"만 원","야외 판매의 평균 이익",e>o.safe)+num(o.safe+"만 원","실내 판매 (날씨와 무관)",e<o.safe)+'</div><div class="wout">'+(100-s.p)+'% × '+o.sun+'만 + '+s.p+'% × ('+o.rain+'만) = <b class="big">'+(+e.toFixed(1))+'만 원</b><br>'+(e>o.safe?"평균만 보면 야외가 커요. 다만 비가 오면 "+Math.abs(o.rain)+"만 원을 잃는다는 점은 따로 살펴야 해요.":"평균만 봐도 실내가 나아요.")+'</div>'})}
+};
+$$(".wg[data-w]").forEach(function(el){W[el.dataset.w](el,JSON.parse(el.dataset.o||"{}"))});
+/* 퀴즈 → 돌림판 → 벌칙 */
+var tally={x1:0,x2:0,x3:0};
+var SND={x1:"(…스윽. 리본을 고쳐 매고 동전 주머니를 내민다)",x2:"(…반짝. 안경을 빛내며 도화지를 내민다)",x3:"(…딸랑. 방울을 흔들며 마이크를 내민다)"};
+function face(img,k){img.src=PRE+"assets/chars/"+k+".webp"}
+function runPenalty(box,who,name){
+  var P=JSON.parse($("#pen-data").textContent),body=$(".pbody",box),w=$(".w",box),b=$(".spin",box),turn=+(w.dataset.t||0);
+  b.disabled=true;body.innerHTML="";
+  var pick=["x1","x2","x3"][Math.floor(Math.random()*3)],mid={x1:60,x2:180,x3:300}[pick];turn=Math.ceil(turn/360)*360+1440+(360-mid);w.dataset.t=turn;w.style.transform="rotate("+turn+"deg)";
+  setTimeout(function(){
+    tally[pick]++;var n=tally.x1+tally.x2+tally.x3;
+    var d=P[pick],lab=pick.toUpperCase();
+    var h='<div class="say" data-who="'+pick+'"><img class="who" src="'+PRE+'assets/chars/'+pick+'_e01.webp" alt="'+lab+'"><div class="bub"><div class="name">'+lab+'</div><p>'+SND[pick]+'</p></div></div><p><b>'+name+'의 벌칙 — '+d.t+'</b><br>'+d.d+'</p>';
+    if(pick==="x1")h+='<button type="button" class="bt primary doit">'+d.b+'</button><div class="pr" aria-live="polite"></div>';
+    else if(pick==="x2")h+='<button type="button" class="bt primary doit">그림 펼치기</button><div class="pr" aria-live="polite"></div>';
+    else h+='<p class="q3">“'+d.s+'”</p><div class="fillb">'+d.o.map(function(o,i){return '<button type="button" class="bt" data-i="'+i+'">'+o+'</button>'}).join("")+'</div><div class="pr" aria-live="polite"></div>';
+    h+='<p class="tally">벌칙 장부: X1 '+tally.x1+'번 · X2 '+tally.x2+'번 · X3 '+tally.x3+'번 (모두 '+n+'번). 각각 걸릴 확률은 1/3이지만, 몇 번 돌려서는 고르게 나오지 않을 수 있어요.</p>';
+    body.innerHTML=h;var pr=$(".pr",body);
+    if(pick==="x1")$(".doit",body).onclick=function(){var k=0,a=[];for(var i=0;i<20;i++){var y=Math.random()<d.p;k+=y;a.push(y)}pr.innerHTML='<div class="sq" style="margin-top:10px">'+a.map(function(y){return '<i class="'+(y?"h":"")+'"></i>'}).join("")+'</div><p>기록: 20번 중 <b>'+k+'번</b> '+d.w+' ('+pc(k/20,0)+'). 계산한 확률은 '+pc(d.p)+'예요. '+d.e+'</p>'};
+    if(pick==="x2")$(".doit",body).onclick=function(){pr.innerHTML='<div style="margin-top:10px">'+d.h+'</div><p>'+d.e+'</p>';this.disabled=true};
+    if(pick==="x3")$$(".fillb button",body).forEach(function(x){x.onclick=function(){var y=+x.dataset.i===d.a;$$(".fillb button",body).forEach(function(z){z.setAttribute("aria-pressed","false")});pr.innerHTML=y?'<p>🎤 <b>초파리:</b> “…알아들었어. 통과.” '+d.e+'</p>':'<p>🎤 <b>초파리:</b> “응? 못 알아듣겠는데. 다시 한번.”</p>'}});
+    b.disabled=false;b.textContent="다시 돌리기";
+  },reduce?50:1850);
+}
+$$(".show").forEach(function(q){
+  var img=$(".sh img",q),who=q.dataset.who,name=q.dataset.name,res=$(".res",q),pen=$(".pen",q);
+  $$(".opts button",q).forEach(function(b){b.addEventListener("click",function(){
+    if(q.dataset.done)return;q.dataset.done=1;var ok=b.dataset.ok==="1";
+    $$(".opts button",q).forEach(function(x){x.disabled=true;if(x.dataset.ok==="1")x.classList.add("ok")});if(!ok)b.classList.add("no");
+    face(img,who+(ok?"_e10":"_e24"));res.hidden=false;$(".r-ok",res).hidden=!ok;$(".r-no",res).hidden=ok;
+    pen.hidden=false;$(".pw",pen).innerHTML=ok?"<b>"+name+"은(는) 벌칙을 피했어요!</b> 그래도 벌칙이 궁금하면 재미로 돌려 보세요.":"<b>"+name+", 돌림판 앞으로!</b> 여러분이 틀리면 벌칙은 "+name+"이(가) 대신 받아요.";
+    var t=$(".pw",pen);t.innerHTML=t.innerHTML.replace(/시아은\(는\)/g,"시아는").replace(/모아은\(는\)/g,"모아는").replace(/하루은\(는\)/g,"하루는").replace(/이\(가\)/g,"가");
+  })});
+  $(".spin",q).addEventListener("click",function(){runPenalty(pen,who,name)});
+});
+$$(".robo-pen .spin").forEach(function(b){b.addEventListener("click",function(){runPenalty(b.closest(".pen"),"robo","주판봇")})});
+/* 대결 */
+$$(".duel").forEach(function(d){$$(".bet",d).forEach(function(b){b.addEventListener("click",function(){
+  $$(".bet",d).forEach(function(x){x.setAttribute("aria-pressed",x===b)});var w=d.dataset.win,r=$(".dres",d);r.hidden=false;$(".dbet",r).textContent=b.dataset.w===w?"맞혔어요! ":"이번엔 빗나갔어요. ";
+  face($(".i-robo",d),w==="robo"?"robo_e12":"robo_e20");face($(".i-fly",d),w==="fly"?"fly_e16":"fly_e13");
+})})});
+$$(".aisec .bt").forEach(function(b){b.addEventListener("click",function(){$(".find",b.closest(".aisec")).hidden=false;b.hidden=true})});
+/* 연습장 */
+$$(".ptab").forEach(function(t){var bs=$$("button",t);function open(id){if(!$("#"+id))return;bs.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.t===id)});$$(".scene-p").forEach(function(s){s.hidden=s.id!==id})}
+  bs.forEach(function(b){b.onclick=function(){open(b.dataset.t);try{history.replaceState(null,"","#"+b.dataset.t)}catch(e){}}});open(bs[0].dataset.t);var h=location.hash.slice(1);if(h&&bs.some(function(b){return b.dataset.t===h}))open(h)});
+var M=window.MISSIONS||{};
+$$(".scene-p").forEach(function(sc){sc.addEventListener("st",function(e){if(!e.detail.touched)return;var ms=M[sc.id]||[],n=0;$$(".mis li",sc).forEach(function(li,i){if(!li.classList.contains("done")&&ms[i](e.detail))li.classList.add("done");n+=li.classList.contains("done")});
+  var all=$$(".mis li").length,dn=$$(".mis li.done").length,x=$("#mscore");if(x)x.textContent="통과한 미션 "+dn+" / "+all;
+  $$("[data-need]",sc).forEach(function(z){z.hidden=n<+z.dataset.need});
+  if(dn===all&&$("#final"))$("#final").hidden=false})});
+/* 휴대폰 메뉴: 지금 장이 보이게 */
+var on=$('nav.top .on');if(on)on.parentNode.scrollLeft=on.offsetLeft-on.parentNode.offsetLeft-60;
+/* 읽은 정도 */
+var pb=$("#progbar");if(pb){var f=function(){var h=document.documentElement;pb.style.width=Math.min(100,h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100)+"%"};addEventListener("scroll",f,{passive:true});f()}
+})();
+</script>
+<script src="kg/kgx.js"></script>
+</body></html>

@@ -1,0 +1,318 @@
+{
+  "series_ko": "기초통계 연구실 · 확률",
+  "title_ko": "주판봇의 확률 장부 — 처음 만나는 확률",
+  "site_title": "주판봇의 확률 장부",
+  "site_url": "https://adminmrobo.github.io/basic_statistics_lab/",
+  "updated": "2026-12-23",
+  "ontology": {
+    "pages": [
+      {
+        "path": "index.html",
+        "kg": true,
+        "export": true
+      },
+      {
+        "path": "ch01.html",
+        "kg": true,
+        "export": true
+      },
+      {
+        "path": "ch02.html",
+        "kg": true,
+        "export": true
+      },
+      {
+        "path": "ch03.html",
+        "kg": true,
+        "export": true
+      },
+      {
+        "path": "ch04.html",
+        "kg": true,
+        "export": true
+      },
+      {
+        "path": "ch05.html",
+        "kg": true,
+        "export": true
+      },
+      {
+        "path": "ch06.html",
+        "kg": true,
+        "export": true
+      },
+      {
+        "path": "ch07.html",
+        "kg": true,
+        "export": true
+      },
+      {
+        "path": "ch08.html",
+        "kg": true,
+        "export": true
+      },
+      {
+        "path": "practice/index.html",
+        "kg": true,
+        "export": true
+      }
+    ],
+    "files": []
+  },
+  "i18n": {
+    "langs": [
+      "ko"
+    ],
+    "pages": {
+      "ko": 10
+    },
+    "readme_langs": [
+      "ko"
+    ]
+  },
+  "languages": [
+    "ko"
+  ],
+  "items": [
+    {
+      "id": "cover_index",
+      "role": "cover",
+      "path": "assets/img/cover_index.webp",
+      "size": [
+        1600,
+        900
+      ],
+      "characters": [
+        "doc",
+        "asst",
+        "fly",
+        "jupanbot",
+        "sia",
+        "moa",
+        "x1",
+        "x2",
+        "x3",
+        "teacher"
+      ],
+      "robot": "jupanbot-v2",
+      "status": "temporary",
+      "prompt_en": "see IMG_PROMPTS.md"
+    },
+    {
+      "id": "cover_ch01",
+      "role": "cover",
+      "path": "assets/img/cover_ch01.webp",
+      "size": [
+        1600,
+        900
+      ],
+      "characters": [
+        "doc",
+        "asst",
+        "fly",
+        "jupanbot",
+        "sia",
+        "moa",
+        "x1",
+        "x2",
+        "x3",
+        "teacher"
+      ],
+      "robot": "jupanbot-v2",
+      "status": "temporary",
+      "prompt_en": "see IMG_PROMPTS.md"
+    },
+    {
+      "id": "cover_ch02",
+      "role": "cover",
+      "path": "assets/img/cover_ch02.webp",
+      "size": [
+        1600,
+        900
+      ],
+      "characters": [
+        "doc",
+        "asst",
+        "fly",
+        "jupanbot",
+        "sia",
+        "moa",
+        "x1",
+        "x2",
+        "x3",
+        "teacher"
+      ],
+      "robot": "jupanbot-v2",
+      "status": "temporary",
+      "prompt_en": "see IMG_PROMPTS.md"
+    },
+    {
+      "id": "cover_ch03",
+      "role": "cover",
+      "path": "assets/img/cover_ch03.webp",
+      "size": [
+        1600,
+        900
+      ],
+      "characters": [
+        "doc",
+        "asst",
+        "fly",
+        "jupanbot",
+        "sia",
+        "moa",
+        "x1",
+        "x2",
+        "x3",
+        "teacher"
+      ],
+      "robot": "jupanbot-v2",
+      "status": "temporary",
+      "prompt_en": "see IMG_PROMPTS.md"
+    },
+    {
+      "id": "cover_ch04",
+      "role": "cover",
+      "path": "assets/img/cover_ch04.webp",
+      "size": [
+        1600,
+        900
+      ],
+      "characters": [
+        "doc",
+        "asst",
+        "fly",
+        "jupanbot",
+        "sia",
+        "moa",
+        "x1",
+        "x2",
+        "x3",
+        "teacher"
+      ],
+      "robot": "jupanbot-v2",
+      "status": "temporary",
+      "prompt_en": "see IMG_PROMPTS.md"
+    },
+    {
+      "id": "cover_ch05",
+      "role": "cover",
+      "path": "assets/img/cover_ch05.webp",
+      "size": [
+        1600,
+        900
+      ],
+      "characters": [
+        "doc",
+        "asst",
+        "fly",
+        "jupanbot",
+        "sia",
+        "moa",
+        "x1",
+        "x2",
+        "x3",
+        "teacher"
+      ],
+      "robot": "jupanbot-v2",
+      "status": "temporary",
+      "prompt_en": "see IMG_PROMPTS.md"
+    },
+    {
+      "id": "cover_ch06",
+      "role": "cover",
+      "path": "assets/img/cover_ch06.webp",
+      "size": [
+        1600,
+        900
+      ],
+      "characters": [
+        "doc",
+        "asst",
+        "fly",
+        "jupanbot",
+        "sia",
+        "moa",
+        "x1",
+        "x2",
+        "x3",
+        "teacher"
+      ],
+      "robot": "jupanbot-v2",
+      "status": "temporary",
+      "prompt_en": "see IMG_PROMPTS.md"
+    },
+    {
+      "id": "cover_ch07",
+      "role": "cover",
+      "path": "assets/img/cover_ch07.webp",
+      "size": [
+        1600,
+        900
+      ],
+      "characters": [
+        "doc",
+        "asst",
+        "fly",
+        "jupanbot",
+        "sia",
+        "moa",
+        "x1",
+        "x2",
+        "x3",
+        "teacher"
+      ],
+      "robot": "jupanbot-v2",
+      "status": "temporary",
+      "prompt_en": "see IMG_PROMPTS.md"
+    },
+    {
+      "id": "cover_ch08",
+      "role": "cover",
+      "path": "assets/img/cover_ch08.webp",
+      "size": [
+        1600,
+        900
+      ],
+      "characters": [
+        "doc",
+        "asst",
+        "fly",
+        "jupanbot",
+        "sia",
+        "moa",
+        "x1",
+        "x2",
+        "x3",
+        "teacher"
+      ],
+      "robot": "jupanbot-v2",
+      "status": "temporary",
+      "prompt_en": "see IMG_PROMPTS.md"
+    },
+    {
+      "id": "cover_practice",
+      "role": "cover",
+      "path": "assets/img/cover_practice.webp",
+      "size": [
+        1600,
+        900
+      ],
+      "characters": [
+        "doc",
+        "asst",
+        "fly",
+        "jupanbot",
+        "sia",
+        "moa",
+        "x1",
+        "x2",
+        "x3",
+        "teacher"
+      ],
+      "robot": "jupanbot-v2",
+      "status": "temporary",
+      "prompt_en": "see IMG_PROMPTS.md"
+    }
+  ]
+}
