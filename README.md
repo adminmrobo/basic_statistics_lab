@@ -39,7 +39,7 @@ python3 build/check.py                 # 숫자 검산, 금지 표현, 화면, �
 python3 build/make_art.py <ahnboat_lab_explainer> <fruitfly-lab-expressions>   # 임시 표지와 표정 그림
 ```
 
-지금 표지는 캐릭터 그림을 조립한 임시 그림이에요. 새로 그릴 때 쓰는 요청문은 [IMG_PROMPTS.md](IMG_PROMPTS.md)에 있고, 같은 이름으로 `assets/img/`에 넣으면 바로 바뀝니다.
+지금 표지는 캐릭터 그림을 조립한 임시 그림이에요. 새로 그릴 때 쓰는 요청문은 [IMG_PROMPTS.md](IMG_PROMPTS.md)에 있고(치비풍 픽셀, 식구 10명 전원 등장), 받은 그림을 1600×900 WebP로 줄여 같은 이름으로 `assets/img/`에 넣으면 바뀝니다.
 
 ## 참고와 저작권
 
