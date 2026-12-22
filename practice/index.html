@@ -386,6 +386,8 @@ body.nomath .mathbox{display:none}body.nomath .two{grid-template-columns:1fr}
 .tch{padding:32px 0 40px}.tch#plan{padding-top:0}.tch h3{font-size:18px;margin:22px 0 6px}.tch ul{margin:6px 0;padding-left:1.2em}.tch li{margin:5px 0}
 .tch table{width:100%;border-collapse:collapse}.tch th,.tch td{border:1px solid var(--rule);padding:8px 12px;text-align:left;vertical-align:top}.tch th{background:var(--panel)}
 @media print{nav.top,.btns,footer{display:none}.tch{break-before:page;padding:0}.tch#plan{break-before:auto}.tch tr{break-inside:avoid}body{font-size:12pt}}
+/* 본문 장면 그림 */
+figure.scene{margin:18px 0;border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:#fff}figure.scene img{display:block;width:100%;height:auto}figure.scene.small{max-width:560px}
 </style>
 <!-- px-fix v1 --><style id="px-fix">img{image-rendering:auto!important}</style><script id="px-fix-js">(function(){var R=window.ResizeObserver;function f(i){var n=i.naturalWidth,w=i.getBoundingClientRect().width;if(!n||!w)return;var s=w*(window.devicePixelRatio||1)/n;i.style.setProperty("image-rendering",s>=1.95?"pixelated":"auto","important")}var ro=R?new R(function(es){es.forEach(function(e){f(e.target)})}):null;function a(i){if(i.__px)return;i.__px=1;i.addEventListener("load",function(){f(i)});if(ro)ro.observe(i);f(i)}function all(r){(r||document).querySelectorAll&&(r||document).querySelectorAll("img").forEach(a)}function go(){all();if(window.MutationObserver)new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.tagName==="IMG")a(n);else all(n)})})}).observe(document.documentElement,{childList:true,subtree:true});window.addEventListener("resize",function(){document.querySelectorAll("img").forEach(f)})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script><!-- /px-fix -->
 </head><body data-pre="../">
@@ -515,7 +517,7 @@ function runPenalty(box,who,name){
   setTimeout(function(){
     tally[pick]++;var n=tally.x1+tally.x2+tally.x3;
     var d=P[pick],lab=pick.toUpperCase();
-    var h='<div class="say" data-who="'+pick+'"><img class="who" src="'+PRE+'assets/chars/'+pick+'_e01.webp" alt="'+lab+'"><div class="bub"><div class="name">'+lab+'</div><p>'+SND[pick]+'</p></div></div><p><b>'+name+'의 벌칙 — '+d.t+'</b><br>'+d.d+'</p>';
+    var h='<div class="say" data-who="'+pick+'"><img class="who" src="'+PRE+'assets/chars/'+pick+'_e01.webp" alt="'+lab+'"><div class="bub"><div class="name">'+lab+'</div><p>'+SND[pick]+'</p></div></div>'+(d.img?'<figure class="scene small"><img src="'+PRE+'assets/img/pen_'+pick+'.webp" alt="'+d.img+'" width="1200" height="675"></figure>':'')+'<p><b>'+name+'의 벌칙 — '+d.t+'</b><br>'+d.d+'</p>';
     if(pick==="x1")h+='<button type="button" class="bt primary doit">'+d.b+'</button><div class="pr" aria-live="polite"></div>';
     else if(pick==="x2")h+='<button type="button" class="bt primary doit">그림 펼치기</button><div class="pr" aria-live="polite"></div>';
     else h+='<p class="q3">“'+d.s+'”</p><div class="fillb">'+d.o.map(function(o,i){return '<button type="button" class="bt" data-i="'+i+'">'+o+'</button>'}).join("")+'</div><div class="pr" aria-live="polite"></div>';

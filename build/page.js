@@ -109,7 +109,7 @@ function runPenalty(box,who,name){
   setTimeout(function(){
     tally[pick]++;var n=tally.x1+tally.x2+tally.x3;
     var d=P[pick],lab=pick.toUpperCase();
-    var h='<div class="say" data-who="'+pick+'"><img class="who" src="'+PRE+'assets/chars/'+pick+'_e01.webp" alt="'+lab+'"><div class="bub"><div class="name">'+lab+'</div><p>'+SND[pick]+'</p></div></div><p><b>'+name+'의 벌칙 — '+d.t+'</b><br>'+d.d+'</p>';
+    var h='<div class="say" data-who="'+pick+'"><img class="who" src="'+PRE+'assets/chars/'+pick+'_e01.webp" alt="'+lab+'"><div class="bub"><div class="name">'+lab+'</div><p>'+SND[pick]+'</p></div></div>'+(d.img?'<figure class="scene small"><img src="'+PRE+'assets/img/pen_'+pick+'.webp" alt="'+d.img+'" width="1200" height="675"></figure>':'')+'<p><b>'+name+'의 벌칙 — '+d.t+'</b><br>'+d.d+'</p>';
     if(pick==="x1")h+='<button type="button" class="bt primary doit">'+d.b+'</button><div class="pr" aria-live="polite"></div>';
     else if(pick==="x2")h+='<button type="button" class="bt primary doit">그림 펼치기</button><div class="pr" aria-live="polite"></div>';
     else h+='<p class="q3">“'+d.s+'”</p><div class="fillb">'+d.o.map(function(o,i){return '<button type="button" class="bt" data-i="'+i+'">'+o+'</button>'}).join("")+'</div><div class="pr" aria-live="polite"></div>';
