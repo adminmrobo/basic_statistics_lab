@@ -3,34 +3,41 @@ import re, sys, os, glob, json, math
 from fractions import Fraction as F
 from itertools import product, permutations
 from playwright.sync_api import sync_playwright
-kinds = set()
+kinds = set(); FFS = set()
 def play(pg, q, er):
-    """벌칙 게임 하나를 사람처럼 푼다: 먼저 틀려 보고, 다시 해서 통과한다."""
-    g = q.locator(".game"); k = g.get_attribute("data-g"); pen = pg.evaluate("JSON.parse(document.getElementById('pen-data').textContent)"); G = pen[k]["g"]; done = lambda: q.locator(".pr .stamp:not(.no)").count() == 1
+    """게임 하나를 사람처럼 푼다: 일부러 지고 벌칙 장면을 끝낸 다음, 다시 도전해 이긴다."""
+    g = q.locator(".game"); k = g.get_attribute("data-g"); al = pg.evaluate("JSON.parse(document.getElementById('pen-data').textContent)"); pen = al["all"][int(q.locator(".pen").get_attribute("data-ch")) - 1] if "all" in al else al; G = pen[k]["g"]
+    won = lambda: q.locator(".vict .stamp").count() == 1
+    def punished():
+        sc = q.locator(".ffs")
+        if sc.count() != 1 or won(): er.append(f"벌칙 장면 없음 {k}"); return
+        FFS.add(sc.locator(".scn").evaluate("e=>e.firstChild.textContent.trim()"))
+        for _ in range(3): q.locator(".cheer").click()
+        q.locator(".re").wait_for()
+        if q.locator(".stamp.no").count() != 1 or q.locator(".game").is_visible(): er.append("벌칙 끝")
+        q.locator(".re").click()
     if k == "x1":
-        m = round(pen["x1"]["p"] * 20)
+        m = round(pen["x1"]["p"] * 20); far = 20 if m < 10 else 0
         for t in range(30):
-            v = int(g.locator("output").inner_text())
-            for _ in range(abs(v - m)): g.locator("[data-m='%d']" % (1 if m > v else -1)).click()
-            g.locator(".go").click(); g.locator(".one").click(); g.locator(".all").click(); q.locator(".stamp").wait_for()
-            if g.locator(".sq i").count() != 20: er.append("X1 횟수")
+            aim = far if t == 0 else m; v = int(g.locator("output").inner_text())
+            for _ in range(abs(v - aim)): g.locator("[data-m='%d']" % (1 if aim > v else -1)).click()
+            g.locator(".go").click(); g.locator(".one").click(); g.locator(".all").click(); q.locator(".ffs, .vict").first.wait_for()
             hit = g.locator(".sq i.h").count()
-            if done() != (abs(hit - m) <= 2): er.append("X1 판정")
-            if done(): break
-            q.locator(".re").click()
+            if g.locator(".sq i").count() != 20: er.append("X1 횟수")
+            if won() != (abs(hit - aim) <= 2): er.append("X1 판정")
+            if won(): break
+            punished()
     elif k == "x2":
         an = G[2]; idx = list(range(an)) if isinstance(an, int) else an; b = g.locator("[data-i]")
-        b.nth(idx[0]).click(); g.locator(".chk").click()
-        if done(): er.append("X2 오답 통과")
-        for x in idx[1:]: b.nth(x).click()
+        b.nth(idx[0]).click(); g.locator(".chk").click(); punished()
+        for x in idx: b.nth(x).click()
         g.locator(".chk").click()
     else:
         for i in (2, 1, 3): g.locator(f".chips [data-i='{i}']").click()
-        if done(): er.append("X3 오답 통과")
-        g.locator(".undo").click()
+        punished()
         for i in (1, 2, 3): g.locator(f".chips [data-i='{i}']").click()
-    if not done(): er.append(f"벌칙 통과 안 됨 {k}")
-    if not q.locator(".pen.ev").count() and "ev" not in (q.get_attribute("class") or "").split(): er.append("이벤트 화면 아님")
+    if not won() or q.locator(".ffs").count(): er.append(f"승리 장면 안 나옴 {k}")
+    if not q.locator(".pen.ev").count(): er.append("이벤트 화면 아님")
     q.locator(".evx2").click()
     if pg.locator(".pen.ev").count() or pg.evaluate("document.documentElement.style.overflow"): er.append("이벤트 화면 닫기")
     return k
@@ -94,7 +101,7 @@ with sync_playwright() as pw:
                     import re as _r
                     sm = lambda: int(_r.search(r"모두 (\d+)번", rp.inner_text()).group(1))
                     rp.locator(".spin").click(); pg.wait_for_timeout(120); play(pg, rp, er); a = sm(); rp.locator(".spin").click(); pg.wait_for_timeout(120)
-                    if sm() != a + 1 or "주판봇의 벌칙" not in rp.inner_text() or "undefined" in rp.inner_text(): er.append("주판봇 벌칙")
+                    if sm() != a + 1 or "주판봇의" not in rp.inner_text() or "undefined" in rp.inner_text(): er.append("주판봇 벌칙")
                     else: print("주판봇 벌칙 한 번에 한 번만 확인")
                 pg.keyboard.press("Escape")
                 pg.locator("#nomath").click()

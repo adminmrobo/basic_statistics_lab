@@ -5,7 +5,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); B = os.path.join(ROOT, "build")
 SITE = "https://adminmrobo.github.io/basic_statistics_lab/"; SERIES = "주판봇의 확률 장부"; DATE = "2026-12-23"
 rd = lambda p: open(os.path.join(B, p), encoding="utf-8").read()
-CSS = rd("base.css") + rd("extra.css"); JS = rd("page.js") + rd("anim.js"); PXFIX = rd("pxfix.html").strip()
+CSS = rd("base.css") + rd("extra.css"); JS = rd("page.js").replace("/*@forfeit*/", rd("forfeit.js")) + rd("anim.js"); PXFIX = rd("pxfix.html").strip()
 e = lambda s: html.escape(str(s), quote=True)
 NAMES = dict(robo="주판봇", fly="초파리 연구원", sia="인턴 시아", moa="인턴 모아", asst="조수 하루", doc="박사", art="작화선생", x1="X1", x2="X2", x3="X3")
 SHORT = dict(sia="시아", moa="모아", asst="하루")
@@ -75,17 +75,17 @@ def tail(pre, extra=""): return FOOT + extra + f'<script>\n{JS}</script>\n<scrip
 def route(pre, cur):
     li = "".join(f'<li class="rp{" on" if c["n"] == cur else ""}"><a href="{pre}ch{c["n"]:02d}.html">{c["n"]}장 · {c["t"]}</a><small>“{c["ask"]}”</small></li>' for c in CH)
     return f'<ol class="route-list">{li}<li class="rp{" on" if cur == 99 else ""}"><a href="{pre}practice/index.html">끝 · 실전 연습장</a><small>주판봇을 이겨라</small></li></ol>'
-_slot = [0]
+_slot = [0]; _ch = [0]
 STEPKEY = {n: [k.split("_", 2)[2] for k in sorted(ALT) if k.startswith(f"s{n}_")] for n in range(1, 9)}
 def quiz(pre, q, cid):
     who = q["who"]; nm = SHORT[who]; o = q["o"]; pat = [1, 2, 0]; t = pat[(_slot[0]) % 3]; _slot[0] += 1
     rest = o[1:]; opts = rest[:t] + [o[0]] + rest[t:]      # 원고에서는 첫 보기가 정답
     bs = "".join(f'<button type="button" data-ok="{int(x is o[0])}">{x}</button>' for x in opts)
     ok = talk(pre, f'{who} joy {q["r"]}\nfly {q.get("fm","joy")} {q["f"]}'); no = talk(pre, f'{who} shock {q["w"]}\nrobo no 삐빅! 오답. {nm}, 돌림판!')
-    return f'''<section class="show" data-who="{who}" data-name="{nm}" style="padding:0" aria-label="{nm}의 퀴즈"><div class="sh"><img src="{spr(pre, who, "think")}" alt="{NAMES[who]}" loading="lazy"><div><b>주판봇의 퀴즈 — {nm} 차례</b><span>여러분이 답을 골라 주세요. 틀리면 🎡 돌림판이 돌고 <b class="tz">벌칙 게임</b>이 열려요. {nm}{"가"} 통과하게 도와주세요.</span></div></div>
+    return f'''<section class="show" data-who="{who}" data-ch="{_ch[0]}" data-name="{nm}" style="padding:0" aria-label="{nm}의 퀴즈"><div class="sh"><img src="{spr(pre, who, "think")}" alt="{NAMES[who]}" loading="lazy"><div><b>주판봇의 퀴즈 — {nm} 차례</b><span>여러분이 답을 골라 주세요. 틀리면 🎡 돌림판 게임이 열려요. 이기면 <b class="tz">승리</b>, 지면 {nm}에게 <b class="tz">벌칙</b>이 기다려요.</span></div></div>
 <div class="sb"><p class="qt">{q["q"]}</p><div class="opts">{bs}</div><div class="res" aria-live="polite" hidden><div class="r-ok">{ok}</div><div class="r-no" hidden>{no}</div>{penbox()}<div class="exp"><b>풀이</b> {q["ex"]}</div><button type="button" class="bt again">↺ 다시 풀어 보기</button></div></div></section>'''
 def penbox(hidden=True, txt="", cls=""):
-    return f'<div class="pen {cls}"{" hidden" if hidden else ""}><div class="pt"><div class="wheel" aria-hidden="true"><div class="w"><b style="transform:rotate(60deg) translateY(-44px)">X1</b><b style="transform:rotate(180deg) translateY(-44px)">X2</b><b style="transform:rotate(300deg) translateY(-44px)">X3</b></div></div><div><p class="pw">{txt}</p><button type="button" class="bt primary spin">🎡 돌림판 돌리기</button></div></div><div class="pbody" aria-live="polite"></div></div>'
+    return f'<div class="pen {cls}"{" hidden" if hidden else ""}><div class="pt"><div class="wheel" aria-hidden="true"><div class="w"><b style="transform:rotate(60deg) translateY(-44px)">던지기</b><b style="transform:rotate(180deg) translateY(-44px)">그리기</b><b style="transform:rotate(300deg) translateY(-44px)">말하기</b></div></div><div><p class="pw">{txt}</p><button type="button" class="bt primary spin">🎡 돌림판 돌리기</button></div></div><div class="pbody" aria-live="polite"></div></div>'
 def step(pre, c, s, i):
     y = s["why"]; m = s["math"]; T = len(c["steps"])
     rd_ = any(b for _, b, _ in m["parts"])
@@ -103,9 +103,12 @@ def pendata(c):
     for k in pen:
         pen[k]["g"] = GAMES[n][k]
         if os.path.exists(f"{ROOT}/assets/img/pen_{k}.webp"): pen[k]["img"] = ALT[f"pen_{k}"]
+    return pen
+def pentag(pen):
+    pen = dict(pen, art=sorted(os.path.basename(f)[:-5] for f in glob.glob(f"{ROOT}/assets/img/ev_*.webp")))
     return f'<script type="application/json" id="pen-data">{json.dumps(pen, ensure_ascii=False).replace("</", "<" + chr(92) + "/")}</script>\n'
 def chapter(c):
-    _slot[0] = c["n"]; n = c["n"]; pre = ""; page = f"ch{n:02d}.html"; title = f'{n}장 · {c["t"]} — {c["ask"]}'
+    _slot[0] = _ch[0] = c["n"]; n = c["n"]; pre = ""; page = f"ch{n:02d}.html"; title = f'{n}장 · {c["t"]} — {c["ask"]}'
     d = c["duel"]; a = c["ai"]; o3 = c["one"]; f3 = c["f3"]
     prev = f'<a href="ch{n-1:02d}.html"><small>앞 장</small>← {n-1}장 · {CH[n-2]["t"]}</a>' if n > 1 else '<a href="index.html"><small>처음으로</small>← 목차</a>'
     nxt = f'<a href="ch{n+1:02d}.html"><small>다음 장</small>{n+1}장 · {CH[n]["t"]} →</a>' if n < len(CH) else '<a href="practice/index.html"><small>마지막 장</small>실전 연습장 · 주판봇을 이겨라 →</a>'
@@ -128,8 +131,8 @@ def chapter(c):
 <section class="aisec" id="ai"><h3>🔍 AI가 낸 답, 그대로 믿어도 될까?</h3><p><b>질문</b> {a["q"]}</p><p class="aia"><b>AI의 답</b> {a["a"]}</p><p>어디가 이상한지 먼저 찾아보세요. 바로 안 보여도 괜찮아요.</p><button type="button" class="bt primary">이상한 곳 확인하기</button><div class="find" hidden><div class="meanline">{a["f"]}</div>{talk(pre, a["t"])}<p><b>확인하는 질문</b></p><ol>{"".join(f"<li>{x}</li>" for x in a["c"])}</ol></div></section>
 <section class="onep" id="onepage"><h3>✏️ 작화선생의 한 장 정리</h3><div class="o3">{"".join(f"<div><b>{x}</b><span>{y}</span></div>" for x, y in o3)}</div>{talk(pre, c["end"])}<div class="links2">{prev}{nxt}</div></section>
 </div></main>
-''' + kg(page, title, f"{n:02d}", c["kg"], c["kge"], None) + tail(pre, pendata(c)))
-CAST = [("robo", "base", "주판봇", "강사. 확률을 뭐든 돈과 횟수로 바꿔 말해요. 계산은 빠른데 확신이 조금 앞서요."), ("fly", "ok", "초파리 연구원", "특강이 재미있어서 맴도는 구경꾼. 놀리는 말 속에 진짜 질문이 들어 있어요."), ("sia", "base", "인턴 시아", "수강생. 차분하게 정리하지만 감으로 답할 때가 있어요."), ("moa", "base", "인턴 모아", "수강생. 케이크가 나오는 문제에 유난히 강해요."), ("asst", "base", "조수 하루", "수강생. 수식이 나오면 여러분 대신 손을 들고 물어요."), ("x1", "base", "X1 · 벌칙 담당", "횟수 벌칙. 동전 주머니를 말없이 내밀어요."), ("x2", "base", "X2 · 벌칙 담당", "그림 벌칙. 모든 경우를 그리게 해요."), ("x3", "base", "X3 · 벌칙 담당", "말하기 벌칙. 초파리가 알아들을 때까지예요."), ("doc", "guide", "박사", "멀리 중계석에서 구경하는 해설자. 뜻을 한 문장으로 짚어요."), ("art", "base", "작화선생", "박사 옆자리. 재미있는 표정을 놓치지 않고, 장 끝에 한 장으로 정리해요.")]
+''' + kg(page, title, f"{n:02d}", c["kg"], c["kge"], None) + tail(pre, pentag(pendata(c))))
+CAST = [("robo", "base", "주판봇", "강사. 확률을 뭐든 돈과 횟수로 바꿔 말해요. 계산은 빠른데 확신이 조금 앞서요."), ("fly", "ok", "초파리 연구원", "특강이 재미있어서 맴도는 구경꾼. 놀리는 말 속에 진짜 질문이 들어 있어요."), ("sia", "base", "인턴 시아", "수강생. 차분하게 정리하지만 감으로 답할 때가 있어요."), ("moa", "base", "인턴 모아", "수강생. 케이크가 나오는 문제에 유난히 강해요."), ("asst", "base", "조수 하루", "수강생. 수식이 나오면 여러분 대신 손을 들고 물어요."), ("x1", "base", "X1 · 쓴맛 담당", "약초를 달여 아주 쓴 건강 음료를 말없이 내밀어요."), ("x2", "base", "X2 · 이상한 맛 담당", "채소를 이것저것 섞어 정말 맛없는 음료를 연구해요."), ("x3", "base", "X3 · 매운맛 담당", "잠이 확 깨는 매운 음료를 딸랑 소리와 함께 가져와요."), ("doc", "guide", "박사", "멀리 중계석에서 구경하는 해설자. 뜻을 한 문장으로 짚어요."), ("art", "base", "작화선생", "박사 옆자리. 재미있는 표정을 놓치지 않고, 장 끝에 한 장으로 정리해요.")]
 def cast_html(pre):
     return "".join(f'<div class="c"><img src="{spr(pre, w, m)}" alt="" width="72" height="72" loading="lazy"><div><b>{nm}</b><span>{d}</span></div></div>' for w, m, nm, d in CAST)
 def index():
@@ -139,13 +142,13 @@ def index():
     cards += '<a class="pcard" href="practice/index.html"><img src="assets/img/cover_practice.webp" alt="" loading="lazy" width="1600" height="900"><div><b>끝 · 실전 연습장</b><span class="qq">“주판봇을 이겨라”</span><small>경품 가게, 부품 공장, 지폐 검사소, 야외 장터를 직접 운영하며 미션 12개를 풀어요.</small></div></a>'
     return head("", t, desc, "index.html", "index") + nav("", 0) + f'''<header class="hero"><div class="wrap">{cover("", "index", ALT["cover_index"])}<div class="hero-grid"><div><div class="eyebrow">AHNBOAT LAB · 기초통계 1권</div><h1>주판봇의 확률 장부<small>처음 만나는 확률 — 8장 · 퀴즈 24개 · 벌칙 돌림판</small></h1><p class="lead">“100번 하면 몇 번? 그래서 얼마?” 돈 계산을 좋아하는 주판봇이 확률을 가르칩니다. 분수와 기호보다 <b>횟수</b>로 먼저 세어 봐요. 퀴즈를 틀리면 수강생이 여러분 대신 벌칙을 받습니다.</p><div class="btns"><a class="bt primary" href="ch01.html">▶ 1장부터 시작</a><a class="bt" href="#game">🎡 벌칙 게임</a><a class="bt" href="#map">목차 보기</a><a class="bt" href="practice/index.html">실전 연습장</a></div></div><div class="log"><div class="lab">[LOG] 확률 특강실 · 첫날</div>{talk("", INDEX_HERO)}</div></div></div></header>
 <section id="first"><div class="wrap"><h2>처음 오신 분께 — 이 특강을 3줄로</h2><div class="first3"><div class="box"><h3>무엇을</h3><p>어떤 일이 얼마나 자주 일어나는지를 숫자로 세고, 더하고, 곱하고, 거꾸로 묻는 법을 배워요.</p></div><div class="box"><h3>왜 중요한가</h3><p>“당첨률 10%”, “정확도 90%” 같은 말은 매일 나와요. 뜻을 알면 속지 않고 되물을 수 있어요.</p></div><div class="box"><h3>업무에서는</h3><p>경품 예산, 불량률, 검사 결과, 비 예보처럼 확실하지 않은 일을 두고 설명하고 결정할 때 씁니다.</p></div></div></div></section>
-<section id="rule"><div class="wrap"><h2>특강 규칙</h2><div class="first3"><div class="box"><h3>1. 주판봇이 묻는다</h3><p>단계마다 퀴즈가 하나씩 있어요. 시아, 모아, 하루가 돌아가며 불려 나갑니다.</p></div><div class="box"><h3>2. 여러분이 고른다</h3><p>맞히면 그 수강생은 무사해요. 틀리면 벌칙은 수강생이 대신 받아요.</p></div><div class="box"><h3>3. 돌림판이 정한다</h3><p>X1, X2, X3 중 누가 걸릴지는 1/3씩이에요. 벌칙은 던져 보기, 그려 보기, 말해 보기 — 모두 한 번 더 배우는 활동입니다.</p></div></div></div></section>
-<section id="game"><div class="wrap"><h2>🎡 벌칙 게임 바로 해 보기</h2><p>퀴즈를 틀리면 열리는 게임이에요. 여기서 먼저 한 판 해 볼 수 있어요. 돌림판을 돌리면 X1(몇 번 나올지 맞히기), X2(그림으로 맞히기), X3(초파리에게 말로 설명하기) 중 하나가 나옵니다.</p><div class="show free-pen" style="padding:14px">{penbox(False, "<b>돌림판을 돌려 주세요.</b> 시아, 모아, 하루가 차례로 나옵니다.")}</div></div></section>
+<section id="rule"><div class="wrap"><h2>특강 규칙</h2><div class="first3"><div class="box"><h3>1. 주판봇이 묻는다</h3><p>단계마다 퀴즈가 하나씩 있어요. 시아, 모아, 하루가 돌아가며 불려 나갑니다.</p></div><div class="box"><h3>2. 여러분이 고른다</h3><p>맞히면 그 수강생의 승리! 틀리면 돌림판 게임이 열리고, 이기면 벌칙을 면해요.</p></div><div class="box"><h3>3. 돌림판이 정한다</h3><p>던지기, 그리기, 말하기 게임이 1/3씩 나와요. 지면 X1은 쓴 음료, X2는 맛없는 음료, X3는 매운 음료를 들고 옵니다. 연구실 한 바퀴는 셋이 함께 뛰어요.</p></div></div></div></section>
+<section id="game"><div class="wrap"><h2>🎡 벌칙 게임 바로 해 보기</h2><p>여덟 스테이지에 도전해 보세요. 돌림판이 게임을 정합니다. 이기면 <b>승리 장면</b>, 지면 <b>벌칙 장면</b>이 나와요. 벌칙은 아주 쓴 음료, 정말 맛없는 음료, 잠 깨는 매운 음료, 연구실 한 바퀴이고, 사람과 스테이지마다 다릅니다.</p><div class="show free-pen" style="padding:14px">{penbox(False, "<b>스테이지 1부터 시작해요.</b> 아래에서 원하는 스테이지를 골라도 됩니다.")}<ol class="stmap"></ol></div></div></section>
 <section id="cast"><div class="wrap"><h2>등장인물</h2><div class="cast">{cast}</div></div></section>
 <section id="map"><div class="wrap"><h2>목차</h2><p>앞 장에서 모자랐던 점을 다음 장이 채워요. 처음이라면 1장부터 차례로 보시는 걸 권해요.</p><div class="pgrid">{cards}</div></div></section>
 <section id="teach"><div class="wrap"><h2>수업에 쓰시는 분께</h2><p>장마다 시간 배분, 여는 질문, 토론 질문, 예상 오답과 되물을 말, 퀴즈 정답을 한곳에 모았어요. 정답이 들어 있으니 배우는 분은 나중에 보세요.</p><div class="btns"><a class="bt" href="teacher.html">강의자용 안내 열기</a></div></div></section>
 <section id="next"><div class="wrap"><h2>더 알아보고 싶다면</h2><div class="links2"><a href="https://adminmrobo.github.io/likelihood_vs_probability/"><small>7장 다음에 보기 좋아요</small>확률 vs 가능도 — 초파리의 케이크 상자</a><a href="https://adminmrobo.github.io/probability_distribution_dictionary/"><small>8장 다음에 보기 좋아요</small>확률분포 딕셔너리와 분포표 연구실</a><a href="https://adminmrobo.github.io/math_basic_for_ai_dictionary/06_probability.html"><small>짧게 훑어보기</small>수리 도감 6장 · 확률</a><a href="https://adminmrobo.github.io/what_is_p_value_lab/"><small>통계로 넘어가기</small>매번 헷갈리는 p-value</a></div></div></section>
-''' + kg("index.html", t, "00", [("lab:concept/probability", "Concept", "확률", "Probability", "#first", "어떤 일이 일어날 가능성을 0과 1 사이의 숫자로 나타낸 것."), ("lab:term/conditional-probability", "Term", "조건부확률", "Conditional probability", "#map", "어떤 일이 일어났다는 조건 아래에서 다른 일이 일어날 확률."), ("lab:term/bayes-theorem", "Term", "베이즈 정리", "Bayes' theorem", "#map", "결과를 본 뒤 원인의 확률을 거꾸로 계산하는 방법."), ("lab:term/expected-value", "Term", "기댓값", "Expected value", "#map", "값마다 확률을 곱해 모두 더한 것.")], [("lab:term/conditional-probability", "lab:requires", "lab:concept/probability"), ("lab:term/bayes-theorem", "lab:requires", "lab:term/conditional-probability"), ("lab:term/expected-value", "lab:requires", "lab:concept/probability")], None) + tail("", pendata(CH[0]))
+''' + kg("index.html", t, "00", [("lab:concept/probability", "Concept", "확률", "Probability", "#first", "어떤 일이 일어날 가능성을 0과 1 사이의 숫자로 나타낸 것."), ("lab:term/conditional-probability", "Term", "조건부확률", "Conditional probability", "#map", "어떤 일이 일어났다는 조건 아래에서 다른 일이 일어날 확률."), ("lab:term/bayes-theorem", "Term", "베이즈 정리", "Bayes' theorem", "#map", "결과를 본 뒤 원인의 확률을 거꾸로 계산하는 방법."), ("lab:term/expected-value", "Term", "기댓값", "Expected value", "#map", "값마다 확률을 곱해 모두 더한 것.")], [("lab:term/conditional-probability", "lab:requires", "lab:concept/probability"), ("lab:term/bayes-theorem", "lab:requires", "lab:term/conditional-probability"), ("lab:term/expected-value", "lab:requires", "lab:concept/probability")], None) + tail("", pentag({"all": [pendata(c) for c in CH]}))
 def teacher():
     T = load(f"{B}/ch/teacher.py"); t = f"강의자용 안내 | {SERIES}"
     li = lambda a: "<ul>" + "".join(f"<li>{x}</li>" for x in a) + "</ul>"
@@ -188,6 +191,6 @@ if __name__ == "__main__":
     for c in CH: w(f'ch{c["n"]:02d}.html', chapter(c))
     w("teacher.html", teacher()); w("index.html", index()); w("practice/index.html", practice())
     # 스크립트가 바꿔 끼우는 표정도 함께 남긴다
-    for k in ["robo_e12", "robo_e20", "robo_e24", "robo_e10", "fly_e16", "fly_e13", "x1_e01", "x2_e01", "x3_e01", "x2_e13", "fly_e09"] + [f"{a}_{b}" for a in SHORT for b in ("e09", "e10", "e12", "e20", "e24", "e13")]: used.add(k + ".webp")
+    for k in ["robo_e12", "robo_e20", "robo_e24", "robo_e10", "fly_e16", "fly_e13", "x1_e01", "x2_e01", "x3_e01", "x2_e13", "fly_e09"] + [f"{a}_{b}" for a in SHORT for b in ("e01", "e02", "e04", "e06", "e09", "e10", "e12", "e13", "e15", "e17", "e19", "e20", "e21", "e22", "e24")] + ["robo_e02", "robo_e15", "robo_e19", "robo_e21", "robo_e22"]: used.add(k + ".webp")
     json.dump(sorted(used), open(f"{B}/used_chars.json", "w"))
     print(len(CH), "chapters,", len(used), "sprites")

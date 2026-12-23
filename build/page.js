@@ -100,36 +100,44 @@ decide:function(el,o){make(el,'<div class="wrow">'+sl("p","비 올 확률",0,100
 $$(".wg[data-w]").forEach(function(el){W[el.dataset.w](el,JSON.parse(el.dataset.o||"{}"))});
 /* 퀴즈 → 돌림판 → 벌칙 */
 var tally={x1:0,x2:0,x3:0};
-var SND={x1:"(…스윽. 리본을 고쳐 매고 동전 주머니를 내민다)",x2:"(…반짝. 안경을 빛내며 도화지를 내민다)",x3:"(…딸랑. 방울을 흔들며 마이크를 내민다)"};
+var GM={x1:["🪙","던지기","몇 번 나올지 맞히기"],x2:["🖍️","그리기","그림으로 맞히기"],x3:["🎤","말하기","초파리에게 말로 설명하기"]};
+var HOST={robo:{x1:"삐빅! 던지기다. 몇 번 나올지 먼저 맞혀 봐!",x2:"삐빅! 그리기다. 말은 됐고, 그림으로 보여 줘!",x3:"삐빅! 말하기다. 심사는 초파리 연구원!"},fly:{x1:"이번 진행은 나야. 주판봇, 몇 번 나올지 맞혀 봐!",x2:"이번 진행은 나야. 주판봇, 그림으로 보여 줘!",x3:"이번 진행도 심사도 나야. 쉽게 말해 봐, 주판봇!"}},host="robo",HN={robo:"주판봇",fly:"초파리 연구원"};
 function face(img,k){img.src=PRE+"assets/chars/"+k+".webp"}
-var DRAWN={x1:"asst",x2:"sia",x3:"moa"};              /* 벌칙 그림에 나온 수강생. 다른 사람이 걸리면 얼굴 그림으로 대신한다 */
+var DRAWN={x3:"moa"};              /* 게임 그림에 나온 수강생. 다른 사람이면 얼굴 그림으로 대신한다 */
 function see(e,where){e.scrollIntoView({behavior:reduce?"auto":"smooth",block:where||"center"})}
 function sayHtml(w,k,n,t){return '<div class="say" data-who="'+w+'"><img class="who" src="'+PRE+'assets/chars/'+w+'_'+k+'.webp" alt=""><div class="bub"><div class="name">'+n+'</div><p>'+t+'</p></div></div>'}
 /* 벌칙 이벤트 화면: 벌칙 상자를 온 화면 무대로 바꾼다. 상자는 제자리에 있고 맨 위층에 띄우기만 한다 */
 var evNow=null;
 function spriteImg(k){return '<img src="'+PRE+'assets/chars/'+k+'.webp" alt="">'}
-function openEvent(box,who,name,head,next){
-  if(evNow===box){if(next)next();return}
-  if(evNow)closeEvent();
+function raise(box,label){
+  box.classList.add("ev");box.classList.remove("gaming","over");box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label",label);
+  if(box.showPopover){box.setAttribute("popover","manual");box.showPopover()}
+  document.documentElement.style.overflow="hidden";box.scrollTop=0;evNow=box;
+}
+function makeStage(box){
   if(!$(".evbar",box)){
     box.insertAdjacentHTML("afterbegin",'<div class="evbar"><b></b><button type="button" class="bt evx">✕ 수업으로 돌아가기</button></div>');
-    $(".pt",box).insertAdjacentHTML("afterend",'<div class="evcast">'+["x1","x2","x3"].map(function(x){return '<span data-x="'+x+'">'+spriteImg(x+"_e01")+x.toUpperCase()+'</span>'}).join("")+'</div><div class="evfly"></div>');
+    $(".pt",box).insertAdjacentHTML("afterend",'<div class="evcast">'+["x1","x2","x3"].map(function(x,i){return '<span data-x="'+x+'">'+spriteImg(x+"_e01")+x.toUpperCase()+'<small>'+["🌿 쓴맛","🥴 이상한 맛","🌶️ 매운맛"][i]+'</small></span>'}).join("")+'</div><p class="evst"></p><div class="evfly"></div>');
     box.insertAdjacentHTML("beforeend",'<div class="evcut" hidden></div>');
     $(".evx",box).onclick=function(){closeEvent()};
   }
-  $(".evbar b",box).textContent="🎡 벌칙 이벤트 · "+name;
-  $(".evfly",box).innerHTML=sayHtml("fly","e16","초파리 연구원",["온다, 온다. 내가 제일 기다린 시간이야.","누가 걸려도 재미있겠는걸? 확률은 셋 다 1/3이라며.","나는 구경만 할게. 아, X3가 나오면 심사는 내 몫이지."][Math.floor(Math.random()*3)]);
-  $$(".evcast span",box).forEach(function(x){x.classList.remove("win")});
-  box.classList.add("ev");box.classList.remove("gaming");box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","벌칙 이벤트 — "+name);
-  if(box.showPopover){box.setAttribute("popover","manual");box.showPopover()}
-  document.documentElement.style.overflow="hidden";box.scrollTop=0;evNow=box;
-  cut(box,'<p class="evh">'+head+'</p><p class="evs">벌칙 이벤트 시작</p><div class="evrow">'+spriteImg("x1_e01")+spriteImg("x2_e01")+spriteImg("x3_e01")+'</div><div class="evme">'+spriteImg(who+"_e24")+'</div><p class="evt">'+name+', 무대로!</p>',2300,function(){if(next)next();else $(".spin",box).focus({preventScroll:true})});
 }
-function closeEvent(){
+function openEvent(box,who,name,head,f,next){
+  if(evNow===box){if(next)next();return}
+  if(evNow)closeEvent();
+  makeStage(box);
+  $(".evbar b",box).textContent="🎡 벌칙 이벤트 · "+name;if(box.closest(".free-pen"))$(".evx",box).textContent="✕ 그만하기";
+  $(".evfly",box).innerHTML=sayHtml("fly","e16","초파리 연구원",["온다, 온다. 내가 제일 기다린 시간이야.","누가 걸려도 재미있겠는걸? 확률은 셋 다 1/3이라며.","나는 구경만 할게. 아, 말하기가 나오면 심사는 내 몫이지."][Math.floor(Math.random()*3)]);
+  $$(".evcast span",box).forEach(function(x){x.classList.toggle("win",FX[f.k].indexOf(x.dataset.x)>=0)});
+  $(".evst",box).innerHTML="이기면 <b>🏆 승리</b>, 지면 <b>"+ffName(f)+"</b>";
+  raise(box,"벌칙 이벤트 — "+name);
+  cut(box,'<p class="evh">'+head+'</p><p class="evs">벌칙 이벤트 시작</p><div class="evrow">'+spriteImg("x1_e01")+spriteImg("x2_e01")+spriteImg("x3_e01")+'</div><div class="evme">'+spriteImg(who+"_e24")+'</div><p class="evt">'+name+', 무대로!</p><p class="exm">지면 '+ffName(f)+'</p>',2300,function(){if(next)next();else $(".spin",box).focus({preventScroll:true})});
+}
+function closeEvent(quiet){
   var box=evNow;if(!box)return;evNow=null;
   if(box.hidePopover&&box.hasAttribute("popover")){box.hidePopover();box.removeAttribute("popover")}
-  box.classList.remove("ev","gaming");["role","aria-modal","aria-label"].forEach(function(a){box.removeAttribute(a)});var c=$(".evcut",box);c.hidden=true;c.innerHTML="";$$(".confetti",box).forEach(function(x){x.remove()});
-  document.documentElement.style.overflow="";$(".spin",box).focus({preventScroll:true});
+  box.classList.remove("ev","gaming","over");["role","aria-modal","aria-label"].forEach(function(a){box.removeAttribute(a)});var c=$(".evcut",box);c.hidden=true;c.innerHTML="";$$(".confetti",box).forEach(function(x){x.remove()});
+  document.documentElement.style.overflow="";if(quiet===true)return;$(".spin",box).focus({preventScroll:true});
   var h=box.closest(".show");if(h&&!h.classList.contains("free-pen"))see(h.classList.contains("lost")&&$(".exp",h)||box,"center");
 }
 /* 온 화면 컷: 잠깐 보여 주고 넘어간다. 누르면 바로 넘어간다 */
@@ -143,32 +151,50 @@ document.addEventListener("keydown",function(e){
   var f=$$("button",evNow).filter(function(x){return !x.disabled&&x.offsetParent!==null||x.getClientRects().length&&!x.disabled}),i=f.indexOf(document.activeElement);if(!f.length)return;
   if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault();f[0].focus()}
 });
-function runPenalty(box,who,name){
-  if(evNow!==box)return openEvent(box,who,name,who==="robo"?"반전!":"돌림판!",function(){runPenalty(box,who,name)});
-  var P=JSON.parse($("#pen-data").textContent),body=$(".pbody",box),w=$(".w",box),b=$(".spin",box),turn=+(w.dataset.t||0);
-  box.classList.remove("gaming");$$(".evcast span",box).forEach(function(x){x.classList.remove("win")});b.disabled=true;b.textContent="돌아가는 중…";body.innerHTML="";box.scrollTop=0;
+/*@forfeit*/
+var PENS=$("#pen-data")?JSON.parse($("#pen-data").textContent):{};
+function confetti(box){if(reduce||evNow!==box)return;box.insertAdjacentHTML("beforeend",'<div class="confetti" aria-hidden="true">'+rep(36,function(i){return '<i style="left:'+(i*2.8)+'%;animation-delay:'+(i*7%10/12)+'s;background:'+["#f0b632","#0b7a75","#e58fb0","#c22d2d"][i%4]+'"></i>'})+'</div>');setTimeout(function(){$$(".confetti",box).forEach(function(x){x.remove()})},3600)}
+function winHtml(who,name,f,head){
+  var o=WHO.filter(function(x){return x!==who});
+  return '<p class="evh win">'+head+'</p>'+(evArt("ev_win_"+who,name+"의 승리 장면")||'<div class="evrow">'+spriteImg(o[0]+"_e10")+'<img class="big" src="'+PRE+'assets/chars/'+who+'_e19.webp" alt="">'+spriteImg(o[1]+"_e10")+'</div><div class="evrow sm">'+spriteImg("x1_e01")+spriteImg("x2_e01")+spriteImg("x3_e01")+'</div>')+'<p class="evt">🏆 '+name+' 승리</p><p class="exm">벌칙 면제 · <s>'+ffName(f)+'</s></p>';
+}
+/* opt: {ch: 장 번호, stage: {n, next(), done(win)}} */
+function runPenalty(box,who,name,opt){
+  opt=opt||{ch:1};var st=opt.stage,f=pick4(who,opt.ch,!!st);
+  if(evNow!==box)return openEvent(box,who,name,st?"스테이지 "+st.n:who==="robo"?"반전!":"돌림판!",f,function(){runPenalty(box,who,name,opt)});
+  var P=PENS.all?PENS.all[opt.ch-1]:PENS,body=$(".pbody",box),w=$(".w",box),b=$(".spin",box),turn=+(w.dataset.t||0);box.dataset.ch=opt.ch;
+  box.classList.remove("gaming","over");b.disabled=true;b.textContent="돌아가는 중…";body.innerHTML="";box.scrollTop=0;
   var pick=["x1","x2","x3"][Math.floor(Math.random()*3)],mid={x1:60,x2:180,x3:300}[pick];turn=Math.ceil(turn/360)*360+1440+(360-mid);w.dataset.t=turn;w.style.transform="rotate("+turn+"deg)";
   setTimeout(function(){
-    tally[pick]++;var n=tally.x1+tally.x2+tally.x3,d=P[pick],lab=pick.toUpperCase();
-    body.innerHTML=sayHtml(pick,"e01",lab,SND[pick])+''+
-      '<p class="gt"><img src="'+PRE+'assets/chars/'+who+'_e20.webp" alt=""><span><b>'+name+'의 벌칙 게임</b><br>'+{x1:"몇 번 나올지 맞히기",x2:"그림으로 맞히기",x3:"초파리에게 말로 설명하기"}[pick]+'</span></p><div class="game" data-g="'+pick+'"></div><div class="pr" aria-live="polite"></div>'+
-      '<p class="tally">벌칙 장부: X1 '+tally.x1+'번 · X2 '+tally.x2+'번 · X3 '+tally.x3+'번 (모두 '+n+'번). 각각 걸릴 확률은 1/3이지만, 몇 번 돌려서는 고르게 나오지 않을 수 있어요.</p>';
-    var g=$(".game",body),pr=$(".pr",body);
-    function pass(t){g.classList.add("clear");$$("button",g).forEach(function(x){x.disabled=true});pr.innerHTML='<div class="stamp">벌칙 통과!</div>'+t+sayHtml(who,"e12",name,who==="robo"?"삐빅! 해냈다! 이제 벌칙은 그만…":"해냈어요! 도와주셔서 고마워요.");var hd=box.closest(".show"),im=hd&&$(".sh img",hd);if(im)face(im,who+"_e12");
-      pr.insertAdjacentHTML("beforeend",'<div class="btns evend"><button type="button" class="bt primary evx2">수업으로 돌아가기</button><button type="button" class="bt evmore">🎡 한 번 더 돌리기</button></div>');
-      $(".evx2",pr).onclick=closeEvent;$(".evmore",pr).onclick=function(){b.click()};
-      if(!reduce&&evNow===box){box.insertAdjacentHTML("beforeend",'<div class="confetti" aria-hidden="true">'+rep(36,function(i){return '<i style="left:'+(i*2.8)+'%;animation-delay:'+(i*7%10/12)+'s;background:'+["#f0b632","#0b7a75","#e58fb0","#c22d2d"][i%4]+'"></i>'})+'</div>');setTimeout(function(){$$(".confetti",box).forEach(function(x){x.remove()})},3600)}
-      see($(".stamp",pr),"center")}
-    ({x1:gameToss,x2:gameDraw,x3:gameSay})[pick](g,pr,d,pass);
-    b.disabled=false;b.textContent="🎡 다른 벌칙 돌리기";$('[data-x="'+pick+'"]',$(".evcast",box)).classList.add("win");
+    tally[pick]++;var n=tally.x1+tally.x2+tally.x3,d=P[pick],kind=GM[pick][2];host=who==="robo"?"fly":"robo";
+    body.innerHTML=sayHtml(host,host==="robo"?"e10":"e10",HN[host],HOST[host][pick])+
+      '<p class="gt"><img src="'+PRE+'assets/chars/'+who+'_e20.webp" alt=""><span><b>'+name+'의 '+(st?'스테이지 '+st.n:'벌칙')+' 게임</b><br>'+kind+(st?' · <a href="ch0'+opt.ch+'.html">'+opt.ch+'장</a> 문제':'')+'</span></p><p class="stake"><span>이기면 🏆 승리</span><span>지면 '+ffName(f)+'</span></p><div class="game" data-g="'+pick+'"></div><div class="pr" aria-live="polite"></div>'+
+      '<p class="tally">돌림판 장부: 던지기 '+tally.x1+'번 · 그리기 '+tally.x2+'번 · 말하기 '+tally.x3+'번 (모두 '+n+'번). 각각 나올 확률은 1/3이지만, 몇 번 돌려서는 고르게 나오지 않을 수 있어요.</p>';
+    var g=$(".game",body),pr=$(".pr",body),hd=box.closest(".show"),im=hd&&$(".sh img",hd),play={x1:gameToss,x2:gameDraw,x3:gameSay}[pick];
+    function start(){box.classList.remove("over");g.classList.remove("clear");pr.innerHTML="";play(g,pr,d,pass,lose)}
+    function ends(win){
+      pr.insertAdjacentHTML("beforeend",'<div class="btns evend">'+(st?'<button type="button" class="bt primary evnext">'+(st.last?"🎓 결과 보기":"다음 스테이지 ▶")+'</button>':'<button type="button" class="bt primary evx2">수업으로 돌아가기</button>')+(win?(st?'':'<button type="button" class="bt evmore">🎡 한 번 더 돌리기</button>'):'<button type="button" class="bt re">↺ 다시 도전</button>')+(st?'<button type="button" class="bt evx2">그만하기</button>':'')+'</div>');
+      $(".evx2",pr).onclick=function(){closeEvent()};var m=$(".evmore",pr),r=$(".re",pr),x=$(".evnext",pr);if(m)m.onclick=function(){b.click()};if(r)r.onclick=function(){start();box.scrollTop=0};if(x)x.onclick=st.next;if(st)st.done(win)}
+    function pass(t){
+      g.classList.add("clear");$$("button",g).forEach(function(x){x.disabled=true});if(im)face(im,who+"_e12");
+      cut(box,winHtml(who,name,f,"승리!"),2300,function(){
+        box.classList.add("over");pr.innerHTML='<div class="vict">'+(evArt("ev_win_"+who,name+"의 승리 장면")||'<img src="'+PRE+'assets/chars/'+who+'_e12.webp" alt="">')+'<div class="stamp">승리! 벌칙 면제</div></div>'+t+sayHtml(who,"e12",name,who==="robo"?"삐빅! 이겼다! 한 바퀴 안 뛴다!":"이겼어요! 도와주셔서 고마워요.")+sayHtml("fly","e13","초파리 연구원","쳇, "+f.n+" 구경하려고 앞자리 잡았는데.");
+        ends(true);confetti(box);box.scrollTop=0})}
+    function lose(t){
+      $$("button",g).forEach(function(x){x.disabled=true});if(im)face(im,who+"_e21");
+      cut(box,'<p class="evh">패배!</p>'+(evArt("ev_"+f.k+"_"+who,name+"의 벌칙 장면")||'<div class="evrow'+(FX[f.k].length>1?"":" two")+'">'+FX[f.k].map(function(x){return spriteImg(x+"_e01")}).join("")+'</div><div class="evme">'+spriteImg(who+"_e24")+'</div>')+'<p class="evs">'+(FX[f.k].length>1?"X1·X2·X3 모두 출동":FX[f.k][0].toUpperCase()+" 출동")+'</p><p class="evt">'+ffName(f)+'</p>',2100,function(){
+        box.classList.add("over");forfeit(pr,f,name,function(){
+          pr.insertAdjacentHTML("beforeend",'<div class="stamp no">벌칙 완료!</div><div class="whyl">'+t+'</div>'+sayHtml("doc","e01","박사",FF[f.k].doc)+'<p class="tally">이야기 속 벌칙이에요. 실제로 해 볼 때는 알레르기와 몸 상태를 먼저 살피고, 무리하지 마세요.</p>');ends(false);see($(".stamp",pr),"center")});box.scrollTop=0})}
+    start();
+    b.disabled=false;b.textContent="🎡 다른 게임 돌리기";
     if(evNow!==box)return;
-    setTimeout(function(){if(evNow!==box)return;cut(box,'<p class="evh">'+lab+' 당첨!</p>'+(d.img&&DRAWN[pick]===who?'<figure><img src="'+PRE+'assets/img/pen_'+pick+'.webp" alt="'+d.img+'"></figure>':'<div class="evrow two">'+spriteImg(pick+"_e01")+spriteImg(who+"_e20")+'</div>')+'<p class="evt">'+{x1:"몇 번 나올지 맞히기",x2:"그림으로 맞히기",x3:"초파리에게 말로 설명하기"}[pick]+'</p>',1900,function(){box.classList.add("gaming");box.scrollTop=0;var f=$("button",g);if(f)f.focus({preventScroll:true})})},reduce?0:700);
+    setTimeout(function(){if(evNow!==box)return;cut(box,'<p class="evh">'+GM[pick][1]+'!</p>'+(d.img&&DRAWN[pick]===who?'<figure><img src="'+PRE+'assets/img/pen_'+pick+'.webp" alt="'+d.img+'"></figure>':'<p class="gic">'+GM[pick][0]+'</p><div class="evrow two">'+spriteImg(host+(host==="robo"?"_e10":"_e10"))+spriteImg(who+"_e20")+'</div>')+'<p class="evt">'+kind+'</p>',1900,function(){box.classList.add("gaming");box.scrollTop=0;var x=$("button",g);if(x)x.focus({preventScroll:true})})},reduce?0:700);
   },reduce?50:1850);
 }
-/* X1: 20번 중 몇 번일지 먼저 맞히고, 직접 하나씩 던진다. 2번 이내로 맞히면 통과 */
-function gameToss(g,pr,d,pass){
+/* 던지기: 20번 중 몇 번일지 먼저 맞히고, 직접 하나씩 던진다. 2번 이내로 맞히면 승리 */
+function gameToss(g,pr,d,pass,lose){
   var U=d.g[1],guess=null,k=0,n=0,N=20,tid=0;
-  g.innerHTML='<p><b>① '+d.g[0]+'</b><br>먼저 짐작해 주세요. 실제와 <b>2'+U+' 이내</b>로 가까우면 통과예요.</p><div class="gset"><button type="button" class="bt" data-m="-1" aria-label="하나 줄이기">−</button><output>10</output><span>'+U+'</span><button type="button" class="bt" data-m="1" aria-label="하나 늘리기">＋</button><button type="button" class="bt primary go">이걸로 정하기</button></div><div class="gplay" hidden><p><b>② 이제 직접 해 보세요!</b> 내 짐작: <b class="gg"></b>'+U+'</p><div class="sq big"></div><p class="gc"></p><button type="button" class="bt primary one">'+d.b.split(" ")[0]+' '+d.g[2]+'</button> <button type="button" class="bt all">남은 것 한꺼번에</button></div>';
+  g.innerHTML='<p><b>① '+d.g[0]+'</b><br>먼저 짐작해 주세요. 실제와 <b>2'+U+' 이내</b>로 가까우면 승리예요.</p><div class="gset"><button type="button" class="bt" data-m="-1" aria-label="하나 줄이기">−</button><output>10</output><span>'+U+'</span><button type="button" class="bt" data-m="1" aria-label="하나 늘리기">＋</button><button type="button" class="bt primary go">이걸로 정하기</button></div><div class="gplay" hidden><p><b>② 이제 직접 해 보세요!</b> 내 짐작: <b class="gg"></b>'+U+'</p><div class="sq big"></div><p class="gc"></p><button type="button" class="bt primary one">'+d.b.split(" ")[0]+' '+d.g[2]+'</button> <button type="button" class="bt all">남은 것 한꺼번에</button></div>';
   var out=$("output",g),v=10,one=$(".one",g),all=$(".all",g),sq=$(".sq",g);
   $$("[data-m]",g).forEach(function(x){x.onclick=function(){v=Math.max(0,Math.min(N,v+ +x.dataset.m));out.textContent=v}});
   function draw(){$(".gc",g).textContent="20"+U+" 중 "+n+U+"째 · 해당하는 것 "+k+U}
@@ -176,26 +202,25 @@ function gameToss(g,pr,d,pass){
   function toss(){if(n>=N)return;var y=Math.random()<d.p;n++;k+=y;sq.insertAdjacentHTML("beforeend",'<i class="pop'+(y?" h":"")+'"></i>');draw();if(n===N)end()}
   one.onclick=toss;all.onclick=function(){one.disabled=all.disabled=true;if(reduce){while(n<N)toss();return}tid=setInterval(function(){if(n>=N||!g.isConnected){clearInterval(tid);return}toss()},90)};
   function end(){var ok=Math.abs(k-guess)<=2,ex="<p>짐작 "+guess+U+", 실제 "+k+U+". 확률이 "+pc(d.p)+"이면 20"+U+"에 평균 "+(+(d.p*N).toFixed(1))+U+"꼴이에요. "+d.e+"</p>";one.disabled=all.disabled=true;
-    if(ok)return pass(ex);
-    pr.innerHTML='<div class="stamp no">아깝다!</div>'+ex+'<button type="button" class="bt primary re">다시 도전</button>';$(".re",pr).onclick=function(){pr.innerHTML="";gameToss(g,pr,d,pass)};see(pr,"nearest")}
+    (ok?pass:lose)(ex)}
 }
-/* X2: 알맞은 수만큼 칠하거나, 맞는 경우를 모두 고른다 */
-function gameDraw(g,pr,d,pass){
+/* 그리기: 알맞은 수만큼 칠하거나, 맞는 경우를 모두 고른다 */
+function gameDraw(g,pr,d,pass,lose){
   var q=d.g[0],it=d.g[1],an=d.g[2],cnt=typeof it==="number",N=cnt?it:it.length,on=[];
-  g.innerHTML='<p>'+q+'</p><div class="'+(cnt?"paint":"picks")+'">'+rep(N,function(i){return '<button type="button" aria-pressed="false" data-i="'+i+'"'+(cnt?' aria-label="동그라미 '+(i+1)+'"':'')+'>'+(cnt?"":it[i])+'</button>'})+'</div>'+(cnt?'<p class="gc">칠한 수: 0개</p>':'')+'<button type="button" class="bt primary chk">X2에게 보여 주기</button>';
+  g.innerHTML='<p>'+q+'</p><div class="'+(cnt?"paint":"picks")+'">'+rep(N,function(i){return '<button type="button" aria-pressed="false" data-i="'+i+'"'+(cnt?' aria-label="동그라미 '+(i+1)+'"':'')+'>'+(cnt?"":it[i])+'</button>'})+'</div>'+(cnt?'<p class="gc">칠한 수: 0개</p>':'')+'<button type="button" class="bt primary chk">'+HN[host]+'에게 보여 주기</button>';
   $$("[data-i]",g).forEach(function(x){x.onclick=function(){var y=x.getAttribute("aria-pressed")!=="true";x.setAttribute("aria-pressed",y);on=$$("[aria-pressed=true]",g).map(function(z){return +z.dataset.i});if(cnt)$(".gc",g).textContent="칠한 수: "+on.length+"개";pr.innerHTML=""}});
   $(".chk",g).onclick=function(){var ok=cnt?on.length===an:on.join()===an.join();if(ok)return pass('<div class="gpic">'+d.h+'</div><p>'+d.e+'</p>');
-    pr.innerHTML=sayHtml("x2","e13","X2",cnt?(on.length<an?"(…고개를 젓는다. 조금 더 칠하라는 손짓)":"(…고개를 젓는다. 조금 지우라는 손짓)"):"(…고개를 젓는다. "+(on.length<an.length?"빠진 것이 있다는":on.length>an.length?"너무 많다는":"다시 보라는")+" 손짓)");see(pr,"nearest")};
+    lose(sayHtml(host,host==="robo"?"e13":"e09",HN[host],"땡! "+(cnt?(on.length<an?"조금 더 칠해야 했어.":"너무 많이 칠했어."):on.length<an.length?"빠뜨린 것이 있어.":on.length>an.length?"너무 많이 골랐어.":"엉뚱한 것이 섞였어.")))};
 }
-/* X3: 말 조각을 순서대로 눌러 문장을 완성한다 */
-function gameSay(g,pr,d,pass){
+/* 말하기: 말 조각을 순서대로 눌러 문장을 완성한다 */
+function gameSay(g,pr,d,pass,lose){
   var A=d.g,put=[0],mix=A.map(function(_,i){return i}).slice(1);do{mix.sort(function(){return Math.random()-.5})}while(mix.join()===A.map(function(_,i){return i}).slice(1).join());
-  g.innerHTML='<p>말 조각을 <b>차례대로 눌러</b> 문장을 완성하세요. 초파리가 알아들어야 통과예요.</p><p class="line" aria-live="polite"></p><div class="chips">'+mix.map(function(i){return '<button type="button" class="bt" data-i="'+i+'">'+A[i]+'</button>'}).join("")+'</div><button type="button" class="bt undo">↺ 처음부터 말하기</button>';
+  g.innerHTML='<p>말 조각을 <b>차례대로 눌러</b> 문장을 완성하세요. 초파리가 알아들으면 승리예요. 다 고르기 전에는 처음부터 다시 말할 수 있어요.</p><p class="line" aria-live="polite"></p><div class="chips">'+mix.map(function(i){return '<button type="button" class="bt" data-i="'+i+'">'+A[i]+'</button>'}).join("")+'</div><button type="button" class="bt undo">↺ 처음부터 말하기</button>';
   function show(){$(".line",g).innerHTML="🎤 “"+put.map(function(i){return A[i]}).join(" ")+(put.length<A.length?' <span class="gap">…</span>':"")+"”";$$(".chips button",g).forEach(function(b){b.disabled=put.indexOf(+b.dataset.i)>=0})}
   show();
   $$(".chips button",g).forEach(function(b){b.onclick=function(){pr.innerHTML="";put.push(+b.dataset.i);show();if(put.length<A.length)return;
     if(put.every(function(x,i){return x===i}))return pass(sayHtml("fly","e10","초파리 연구원","…알아들었어. 통과!")+"<p>"+d.e+"</p>");
-    pr.innerHTML=sayHtml("fly","e09","초파리 연구원","응? “"+A[put[put.findIndex(function(x,i){return x!==i})]]+"” 대목에서 헷갈렸어. ‘↺ 처음부터 말하기’를 누르고 다시 한번!");see(pr,"nearest")}});
+    lose(sayHtml("fly","e09","초파리 연구원","응? “"+A[put[put.findIndex(function(x,i){return x!==i})]]+"” 대목에서 헷갈렸어. 벌칙 뒤에 다시 도전해 봐."))}});
   $(".undo",g).onclick=function(){put=[0];pr.innerHTML="";show()};
 }
 $$(".show[data-who]").forEach(function(q){
@@ -204,14 +229,26 @@ $$(".show[data-who]").forEach(function(q){
     if(q.dataset.done)return;q.dataset.done=1;var ok=b.dataset.ok==="1";
     $$(".opts button",q).forEach(function(x){x.disabled=true;if(x.dataset.ok==="1")x.classList.add("ok")});if(!ok)b.classList.add("no");
     face(img,who+(ok?"_e10":"_e24"));res.hidden=false;$(".r-ok",res).hidden=!ok;$(".r-no",res).hidden=ok;
-    pen.hidden=false;q.classList.toggle("lost",!ok);if(!ok)setTimeout(function(){if(q.dataset.done&&!evNow)openEvent(pen,who,name,"오답!")},reduce?0:1300);$(".pw",pen).innerHTML=ok?"<b>"+name+"은(는) 벌칙을 피했어요!</b> 그래도 벌칙 게임이 궁금하면 재미로 돌려 보세요.":"<b>"+name+", 돌림판 앞으로!</b> 돌림판을 돌리고, "+name+"이(가) 벌칙 게임을 통과하게 도와주세요.";
+    pen.hidden=false;q.classList.toggle("lost",!ok);if(!ok)setTimeout(function(){if(q.dataset.done&&!evNow)openEvent(pen,who,name,"오답!",pick4(who,+q.dataset.ch))},reduce?0:1300);else if(!reduce)setTimeout(function(){if(!q.dataset.done||evNow)return;makeStage(pen);raise(pen,"정답 — "+name+" 승리");cut(pen,winHtml(who,name,pick4(who,+q.dataset.ch),"정답!"),2300,function(){closeEvent(true);see(res,"nearest")});confetti(pen)},700);$(".pw",pen).innerHTML=ok?"<b>"+name+"은(는) 벌칙을 피했어요!</b> 그래도 벌칙 게임이 궁금하면 재미로 돌려 보세요.":"<b>"+name+", 돌림판 앞으로!</b> 돌림판을 돌려 게임에서 이기면 승리, 지면 벌칙이에요.";
     var t=$(".pw",pen);t.innerHTML=t.innerHTML.replace(/시아은\(는\)/g,"시아는").replace(/모아은\(는\)/g,"모아는").replace(/하루은\(는\)/g,"하루는").replace(/이\(가\)/g,"가");
   })});
   $(".again",q).addEventListener("click",function(){delete q.dataset.done;$$(".opts button",q).forEach(function(x){x.disabled=false;x.classList.remove("ok","no")});res.hidden=true;pen.hidden=true;$(".pbody",pen).innerHTML="";face(img,who+"_e09");$(".opts button",q).focus()});
-  $(".spin",q).addEventListener("click",function(){runPenalty(pen,who,name)});
+  $(".spin",q).addEventListener("click",function(){runPenalty(pen,who,name,{ch:+q.dataset.ch})});
 });
-var turnWho=0;$$(".free-pen .spin").forEach(function(b){b.addEventListener("click",function(){var w=[["sia","인턴 시아"],["moa","인턴 모아"],["asst","조수 하루"]][turnWho++%3];$(".pw",b.closest(".pen")).innerHTML="<b>"+w[1]+" 차례예요.</b> 통과하게 도와주세요. 다시 돌리면 다음 사람이 나옵니다.";runPenalty(b.closest(".pen"),w[0],w[1])})});
-$$(".robo-pen .spin").forEach(function(b){b.addEventListener("click",function(){runPenalty(b.closest(".pen"),"robo","주판봇")})});
+/* 첫 화면: 여덟 스테이지. 스테이지마다 나오는 사람, 문제, 벌칙이 다르다 */
+$$(".free-pen").forEach(function(sec){
+  var box=$(".pen",sec),b=$(".spin",box),map=$(".stmap",sec),NM={sia:"시아",moa:"모아",asst:"하루"},cur=0,R=[],busy=false;
+  function who(i){return WHO[i%3]}
+  function draw(){map.innerHTML=rep(8,function(i){var f=pick4(who(i),i+1,true),r=R[i];return '<li'+(i===cur?' class="on"':'')+'><button type="button" data-i="'+i+'" aria-label="스테이지 '+(i+1)+' 고르기">'+spriteImg(who(i)+"_"+(r===1?"e12":r===0?"e21":"e01"))+'<b>스테이지 '+(i+1)+'</b><small>'+NM[who(i)]+' · 벌칙 '+ffName(f)+'</small><em>'+(r===1?"🏆 승리":r===0?"벌칙 완료":"")+'</em></button></li>'});
+    $$("button",map).forEach(function(x){x.onclick=function(){cur=+x.dataset.i;go()}});if(!evNow)b.textContent="🎡 스테이지 "+(cur+1)+" 시작"}
+  function go(){var i=cur;$(".pw",box).innerHTML="<b>스테이지 "+(i+1)+" · "+NM[who(i)]+" 차례예요.</b> 이기면 승리, 지면 벌칙이에요.";
+    runPenalty(box,who(i),NM[who(i)],{ch:i+1,stage:{n:i+1,last:i===7,done:function(w){R[i]=w?1:0;if(cur===i&&i<7)cur=i+1;draw()},next:function(){closeEvent(true);if(i<7){cur=i+1;go()}else fin()}}})}
+  function fin(){var w=R.filter(function(x){return x===1}).length,p=R.filter(function(x){return x===0}).length;makeStage(box);raise(box,"여덟 스테이지 결과");$(".evbar b",box).textContent="🎓 여덟 스테이지 결과";box.classList.add("gaming","over");
+    $(".pbody",box).innerHTML='<div class="vict"><figure class="pic"><img src="'+PRE+'assets/img/p_final.webp" alt="연구실 식구가 모두 모여 색종이를 날리며 축하한다"></figure><div class="stamp">승리 '+w+'번 · 벌칙 '+p+'번</div></div><div>'+sayHtml("robo","e12","주판봇","삐빅! 장부 정리 끝. 모두 수고했다!")+sayHtml("doc","e01","박사",w>=6?"확률을 읽는 눈이 생겼군요. 훌륭합니다.":"벌칙을 받은 스테이지의 장을 한 번 더 읽으면 금방 달라집니다.")+'</div><div class="btns evend"><button type="button" class="bt primary re0">처음부터 다시</button><button type="button" class="bt evx2">목차로 돌아가기</button></div>';
+    $(".re0",box).onclick=function(){R=[];cur=0;closeEvent(true);draw();go()};$(".evx2",box).onclick=function(){R=[];cur=0;closeEvent();draw()};confetti(box)}
+  b.addEventListener("click",function(){go()});draw();
+});
+$$(".robo-pen .spin").forEach(function(b){b.addEventListener("click",function(){runPenalty(b.closest(".pen"),"robo","주판봇",{ch:7})})});
 /* 대결 */
 $$(".duel").forEach(function(d){$$(".bet",d).forEach(function(b){b.addEventListener("click",function(){
   $$(".bet",d).forEach(function(x){x.setAttribute("aria-pressed",x===b)});var w=d.dataset.win,r=$(".dres",d);r.hidden=false;$(".dbet",r).textContent=b.dataset.w===w?"맞혔어요! ":"이번엔 빗나갔어요. ";
